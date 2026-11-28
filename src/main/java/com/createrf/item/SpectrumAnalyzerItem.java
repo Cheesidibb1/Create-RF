@@ -57,7 +57,7 @@ public class SpectrumAnalyzerItem extends Item {
 
     /** Use on an antenna part or a radio: draw the beam of every directional antenna in that assembly. */
     @Override
-    public InteractionResult useOn(UseOnContext ctx) {
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext ctx) {
         net.minecraft.world.level.Level level = ctx.getLevel();
         net.minecraft.core.BlockPos pos = ctx.getClickedPos();
         net.minecraft.world.level.block.state.BlockState st = level.getBlockState(pos);

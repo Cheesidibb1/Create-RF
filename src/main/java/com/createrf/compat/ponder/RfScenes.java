@@ -195,7 +195,7 @@ public final class RfScenes {
         scene.overlay().showText(100).text("Click the value beside an unwired input to type a constant. Frequencies accept 146.52M, 7.1k or 9.4G. Right-click a pin to unwire it, or a node's title bar to delete the node.").colored(PonderPalette.BLUE).pointAt(util.vector().centerOf(4, 2, 4)).placeNearTarget();
         scene.idle(110);
         scene.addKeyframe();
-        scene.overlay().showText(100).text("The Lua on the right updates as you build. Press Copy Lua, open a computer beside the radio, run edit radar and paste with Ctrl+V. Save keeps the graph and the program on disk.").pointAt(util.vector().topOf(7, 1, 4)).placeNearTarget();
+        scene.overlay().showText(100).text("The Lua on the right updates as you build. Press Send to PC, open a computer beside the radio, run edit radar, paste the short line with Ctrl+V and save. It always runs the latest program you sent. Save keeps the graph on disk.").pointAt(util.vector().topOf(7, 1, 4)).placeNearTarget();
         scene.idle(110);
         scene.overlay().showText(100).text("The Example button loads working graphs: a message logger, a radar sweep logger that uses the dish, and a band scanner that finds the strongest signal.").colored(PonderPalette.GREEN).pointAt(util.vector().topOf(4, 1, 4)).placeNearTarget();
         scene.idle(110);

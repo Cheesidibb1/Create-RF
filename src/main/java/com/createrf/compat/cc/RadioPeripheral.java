@@ -189,6 +189,14 @@ public class RadioPeripheral implements IPeripheral {
         return out;
     }
 
+    /** Program sent from the Create RF node editor under this name. Run it with: load(radio.getProgram("name"))() */
+    @LuaFunction
+    public final String getProgram(String name) throws LuaException {
+        String code = com.createrf.nodes.ProgramStore.get(name);
+        if (code == null) throw new LuaException("no program named " + name + ": press Send in the node editor first");
+        return code;
+    }
+
     /** The best directional radar aperture (dish or phased array) on the antenna at this frequency. */
     private static AntennaSpec.Radiator aperture(AntennaSpec ant, double hz) {
         AntennaSpec.Radiator best = null;

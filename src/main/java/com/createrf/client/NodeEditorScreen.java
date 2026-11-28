@@ -80,7 +80,7 @@ public class NodeEditorScreen extends Screen {
         nameBox.setValue(lastName);
         addRenderableWidget(nameBox);
         x += 94;
-        x = button("Copy Lua", x, 62, b -> copyLua());
+        x = button("Send to PC", x, 70, b -> copyLua());
         x = button("Lua Panel", x, 62, b -> showCode = !showCode);
         x = button("Save", x, 40, b -> save());
         x = button("Load", x, 40, b -> load());
@@ -112,8 +112,11 @@ public class NodeEditorScreen extends Screen {
     }
 
     private void copyLua() {
-        Minecraft.getInstance().keyboardHandler.setClipboard(oneLine);
-        status = "Copied as one line (CC pastes only one line). In a CC computer: edit " + safeName() + ", then Ctrl+V";
+        String full = code.length() > 30000 ? code.substring(0, 30000) : code;
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.createrf.net.RfPackets.UploadProgram(safeName(), full));
+        String stub = "load(peripheral.find(\"rf_radio\").getProgram(\"" + safeName() + "\"))()";
+        Minecraft.getInstance().keyboardHandler.setClipboard(stub);
+        status = "Sent. Stub copied: on a CC computer run edit " + safeName() + ", Ctrl+V, save, then run it. Press Send again after changes.";
     }
 
     private void save() {

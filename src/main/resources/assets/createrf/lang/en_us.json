@@ -71,7 +71,7 @@
   "createrf.ponder.node_editor.text_1": "Writing CC: Tweaked code by hand is slow. The Node Programmer is a visual editor that writes the Lua for you. Use the item, or press N anywhere.",
   "createrf.ponder.node_editor.text_2": "Pick nodes from the palette on the left. White pins carry the flow of the program; coloured pins carry numbers, text, true or false, and tables. Drag from an output pin to an input pin to wire them.",
   "createrf.ponder.node_editor.text_3": "Click the value beside an unwired input to type a constant. Frequencies accept 146.52M, 7.1k or 9.4G. Right-click a pin to unwire it, or a node's title bar to delete the node.",
-  "createrf.ponder.node_editor.text_4": "The Lua on the right updates as you build. Press Copy Lua, open a computer beside the radio, run edit radar and paste with Ctrl+V. Save keeps the graph and the program on disk.",
+  "createrf.ponder.node_editor.text_4": "The Lua on the right updates as you build. Press Send to PC, open a computer beside the radio, run edit radar, paste the short line with Ctrl+V and save. It always runs the latest program you sent. Save keeps the graph on disk.",
   "createrf.ponder.node_editor.text_5": "The Example button loads working graphs: a message logger, a radar sweep logger that uses the dish, and a band scanner that finds the strongest signal.",
   "createrf.ponder.tuner.header": "The Antenna Tuner",
   "createrf.ponder.tuner.text_1": "Place a tuner anywhere in an antenna chain. It touches the parts on either side, so it joins the whole antenna together.",

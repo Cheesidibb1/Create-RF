@@ -99,6 +99,14 @@ public final class RfPackets {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** A node-editor program for computers to fetch with radio.getProgram(name). */
+    public record UploadProgram(String name, String code) implements CustomPacketPayload {
+        public static final Type<UploadProgram> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CreateRF.MODID, "upload_program"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, UploadProgram> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(64), UploadProgram::name, ByteBufCodecs.stringUtf8(30000), UploadProgram::code, UploadProgram::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** One antenna beam to draw: apex, direction, -3 dB and -10 dB half angles (radians), length in blocks, RGB colour. */
     public record Beam(double ox, double oy, double oz, double dx, double dy, double dz, float half3, float half10, float length, int color) {}
 
@@ -138,6 +146,7 @@ public final class RfPackets {
         r.playToClient(OpenTuner.TYPE, OpenTuner.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHooks.openTuner(p)));
         r.playToClient(ShowBeams.TYPE, ShowBeams.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHooks.showBeams(p)));
         r.playToServer(TunerTrim.TYPE, TunerTrim.CODEC, RfPackets::handleTrim);
+        r.playToServer(UploadProgram.TYPE, UploadProgram.CODEC, (u, ctx) -> ctx.enqueueWork(() -> com.createrf.nodes.ProgramStore.put(u.name(), u.code())));
         r.playToServer(Update.TYPE, Update.CODEC, RfPackets::handleUpdate);
         r.playToServer(Transmit.TYPE, Transmit.CODEC, RfPackets::handleTransmit);
     }
