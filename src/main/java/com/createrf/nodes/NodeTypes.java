@@ -119,11 +119,14 @@ public final class NodeTypes {
                 .expr((g, o) -> "(" + g.in(0) + " + (" + g.in(3) + " - 0.5) * (" + g.in(1) + " - " + g.in(0) + ") / " + g.in(2) + ")");
 
         // ---- radar (radio with a dish)
+        next(stmt("tune_dish", "Tune To Array", "Radar", RADAR))
+                .help("Sets the carrier to the centre of the connected phased array. Radar only works inside the array's band, so run this before pulsing.")
+                .emit(g -> g.line("radio.tuneToAperture()"));
         next(stmt("pulse", "Radar Pulse", "Radar", RADAR)).in("Range blocks", PinType.NUMBER, "512").out("Echoes", PinType.TABLE)
                 .help("Fires one pulse along the dish boresight. Needs a dish on the radio. Returns {} when it cannot pulse.")
                 .emit(g -> {
                     g.line("local _ok" + g.id() + ", " + g.var(1) + " = pcall(radio.pulse, " + g.in(1) + ")");
-                    g.line("if not _ok" + g.id() + " then " + g.var(1) + " = {} end");
+                    g.line("if not _ok" + g.id() + " then print(\"radar: \" .. tostring(" + g.var(1) + ")) " + g.var(1) + " = {} end");
                 });
         next(stmt("foreach_echo", "For Each Echo", "Radar", RADAR)).in("Echoes", PinType.TABLE).out("Each", PinType.EXEC)
                 .out("Kind", PinType.TEXT).out("Name", PinType.TEXT).out("Range m", PinType.NUMBER).out("Bearing", PinType.NUMBER)
@@ -146,13 +149,13 @@ public final class NodeTypes {
                 .help("Resolves single blocks inside the beam (needs a dish or phased array). Narrow beams resolve best. Each hit has block, structure, range, bearing, elevation, snr, x, y, z.")
                 .emit(g -> {
                     g.line("local _ok" + g.id() + ", " + g.var(1) + " = pcall(radio.detectBlocks, " + g.in(1) + ")");
-                    g.line("if not _ok" + g.id() + " then " + g.var(1) + " = {} end");
+                    g.line("if not _ok" + g.id() + " then print(\"radar: \" .. tostring(" + g.var(1) + ")) " + g.var(1) + " = {} end");
                 });
         next(stmt("detect_structures", "Detect Structures", "Radar", RADAR)).in("Range blocks", PinType.NUMBER, "256").out("Hits", PinType.TABLE)
                 .help("Finds sub-levels and contraptions inside the beam, one hit each, with a name and centre position.")
                 .emit(g -> {
                     g.line("local _ok" + g.id() + ", " + g.var(1) + " = pcall(radio.detectStructures, " + g.in(1) + ")");
-                    g.line("if not _ok" + g.id() + " then " + g.var(1) + " = {} end");
+                    g.line("if not _ok" + g.id() + " then print(\"radar: \" .. tostring(" + g.var(1) + ")) " + g.var(1) + " = {} end");
                 });
         next(stmt("foreach_hit", "For Each Hit", "Radar", RADAR)).in("Hits", PinType.TABLE).out("Each", PinType.EXEC)
                 .out("Block", PinType.TEXT).out("Structure", PinType.TEXT).out("Range m", PinType.NUMBER).out("Bearing", PinType.NUMBER)

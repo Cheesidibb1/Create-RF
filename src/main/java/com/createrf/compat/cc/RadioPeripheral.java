@@ -197,6 +197,20 @@ public class RadioPeripheral implements IPeripheral {
         return code;
     }
 
+    /**
+     * Tunes the radio to the centre of the connected phased array (a dish is broadband, so the frequency is left alone).
+     * A radar only works well when the carrier is inside the array's band; returns the frequency now in use.
+     */
+    @LuaFunction
+    public final double tuneToAperture() throws LuaException {
+        AntennaSpec ant = AntennaAssembly.scan(be.getLevel(), be.getBlockPos());
+        AntennaSpec.Radiator best = null;
+        for (AntennaSpec.Radiator r : ant.radiators) if (r.kind() == AntennaSpec.Kind.ARRAY && (best == null || r.elements() > best.elements())) best = r;
+        if (best == null) return be.settings().hz();
+        setFrequency(Math.max(best.f0Hz(), 100e6));
+        return be.settings().hz();
+    }
+
     /** The best directional radar aperture (dish or phased array) on the antenna at this frequency. */
     private static AntennaSpec.Radiator aperture(AntennaSpec ant, double hz) {
         AntennaSpec.Radiator best = null;

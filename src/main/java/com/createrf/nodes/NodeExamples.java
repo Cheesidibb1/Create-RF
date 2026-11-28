@@ -33,13 +33,12 @@ public final class NodeExamples {
             }
             case 1 -> {
                 Node start = n(g, "start", 20, 20);
-                Node freq = n(g, "set_freq", 170, 20);
+                Node freq = n(g, "tune_dish", 170, 20);
                 Node loop = n(g, "forever", 340, 20);
                 Node pulse = n(g, "pulse", 510, 20);
                 Node each = n(g, "foreach_echo", 680, 20);
                 Node join = n(g, "join", 680, 210);
                 Node print = n(g, "print", 880, 20);
-                freq.values.put("Hz", "9.4G");
                 loop.values.put("Delay (s)", "0.25");
                 join.values.put("A", "echo ");
                 g.connect(start.id, 0, freq.id, 0);
