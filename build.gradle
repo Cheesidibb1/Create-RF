@@ -1,0 +1,60 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = mod_version
+group = 'com.createrf'
+base { archivesName = mod_id }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenLocal()
+    maven { name = 'Create / Ponder / Flywheel'; url = 'https://maven.createmod.net' }
+    maven { name = 'Registrate'; url = 'https://maven.tterrag.com/' }
+    maven {
+        name = 'SquidDev (CC: Tweaked)'
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup 'cc.tweaked' }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    // Soft dependency: only referenced from compat.cc.*, which is never loaded unless CC: Tweaked is present.
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cct_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cct_version}"
+
+    // Ponder API: compile-only, touched solely by compat.ponder.* which is loaded only when Ponder/Create is present.
+    compileOnly "net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}"
+    compileOnly "net.createmod.ponder:Ponder-Common-${minecraft_version}:${ponder_version}"
+    // Create is compile-only and non-transitive (its Registrate dependency is not publicly hosted); used by compat.create.*
+    compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
+    compileOnly "net.createmod.catnip:Catnip-NeoForge-${minecraft_version}:${catnip_version}"
+    compileOnly "net.createmod.catnip:Catnip-Common-${minecraft_version}:${catnip_version}"
+    // Dev-only: run the client with standalone Ponder (Create's Registrate is not on a public repo) to view scenes.
+    runtimeOnly "net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}"
+    runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
+}
+
+configurations.configureEach { exclude group: 'dev.engine_room.flywheel' }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

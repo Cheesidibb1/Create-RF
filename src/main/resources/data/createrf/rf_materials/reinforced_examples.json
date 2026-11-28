@@ -1,0 +1,10 @@
+{
+  "blocks": [
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian"
+  ],
+  "epsR": 7.5,
+  "sigma": 0.02,
+  "roughness": 0.05,
+  "scatter": 1.5
+}

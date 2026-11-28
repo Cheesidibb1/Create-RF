@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Client",
+      "presentation": {
+        "group": "Mod Development - createrf",
+        "order": 0
+      },
+      "projectName": "createrf",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@C:\\Users\\ztech\\Create RF\\build\\moddev\\clientRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@C:\\Users\\ztech\\Create RF\\build\\moddev\\clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreaterf%%C:\\Users\\ztech\\Create RF\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Server",
+      "presentation": {
+        "group": "Mod Development - createrf",
+        "order": 1
+      },
+      "projectName": "createrf",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@C:\\Users\\ztech\\Create RF\\build\\moddev\\serverRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@C:\\Users\\ztech\\Create RF\\build\\moddev\\serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003dcreaterf%%C:\\Users\\ztech\\Create RF\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run",
+      "env": {},
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    }
+  ]
+}
