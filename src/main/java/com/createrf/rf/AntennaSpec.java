@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
  * for the requested direction and frequency wins - like a feedpoint with a diplexer.
  */
 public final class AntennaSpec {
-    public enum Kind { WHIP, MONOPOLE, YAGI, DISH, HELIX, DISCONE, LOOP, PATCH, ARRAY }
+    public enum Kind { WHIP, MONOPOLE, YAGI, DISH, HELIX, DISCONE, LOOP, PATCH, ARRAY, HORN }
 
     public record Radiator(Kind kind, double f0Hz, double bwFrac, double peakDbi, double lossDb, Vec3 boresight,
                            double dishDiameterM, double fbrDb, double lengthM, int elements, int radials) {
@@ -25,6 +25,7 @@ public final class AntennaSpec {
                     return 0;
                 }
                 case DISH:
+                case HORN:
                     return 0;
                 case WHIP: {
                     // electrically short monopole: efficiency falls as (f/f0)^2 below its quarter-wave frequency
@@ -55,6 +56,12 @@ public final class AntennaSpec {
                     double lam = Rf.wavelength(hz);
                     double g = 15.0 * elements * Math.pow(lengthM / lam, 2) * (0.25 / lam);
                     return Rf.toDb(Math.max(1.0, Math.min(g, 100.0)));
+                }
+                case HORN: {
+                    // pyramidal horn surveillance antenna: broadband, about 1 m^2 aperture per horn, 60% efficient
+                    double lam = Rf.wavelength(hz);
+                    double g = 0.6 * 4 * Math.PI * elements / (lam * lam);
+                    return Rf.toDb(Math.max(1.0, Math.min(g, 1e5)));
                 }
                 case ARRAY: {
                     // phased array: aperture grows with the panel count (about 0.8 square metres each), 70% efficient

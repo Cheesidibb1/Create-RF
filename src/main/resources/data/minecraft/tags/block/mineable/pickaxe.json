@@ -13,6 +13,7 @@
     "createrf:antenna_loop",
     "createrf:antenna_patch",
     "createrf:antenna_array",
+    "createrf:antenna_horn",
     {
       "id": "createrf:alternator",
       "required": false

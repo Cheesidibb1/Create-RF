@@ -57,7 +57,8 @@ public final class Radar {
                 if (Math.hypot(ox, oy) > bw / 2 + 1e-9) continue;
                 Vec3 d = axis.add(right.scale(ox)).add(upv.scale(oy)).normalize();
                 RfWorld.Hit h = w.raycast(origin, d, maxRangeBlocks);
-                if (h == null || h.block() == null) continue;
+                if (h == null) continue;
+                boolean ent = h.source() instanceof Entity;
                 double r = Math.max(h.dist() * mpb, 1.0);
                 double cosI = Math.max(0.05, -d.dot(h.normal()));
                 double gamma = h.mat().reflection(hz, Math.asin(Mth.clamp(cosI, 0, 1)), true).abs();
@@ -73,11 +74,13 @@ public final class Radar {
                 double brg = (Math.toDegrees(Math.atan2(rel.x, -rel.z)) + 360) % 360;
                 double elev = Math.toDegrees(Math.asin(Mth.clamp(rel.y / Math.max(rel.length(), 1e-6), -1, 1)));
                 boolean frame = h.source() instanceof RfWorld.Frame;
-                Object key = frame ? h.source() : (Object) List.of(Mth.floor(p.x), Mth.floor(p.y), Mth.floor(p.z));
+                Object key = ent ? h.source() : frame ? h.source() : (Object) List.of(Mth.floor(p.x), Mth.floor(p.y), Mth.floor(p.z));
                 counts.merge(key, 1, Integer::sum);
                 Detection old = found.get(key);
                 if (old == null || r < old.rangeM()) {
-                    if (frame) {
+                    if (ent) {
+                        found.put(key, new Detection("ENTITY", h.what(), null, r, brg, elev, snr, 1, h.point()));
+                    } else if (frame) {
                         RfWorld.Frame f = (RfWorld.Frame) h.source();
                         found.put(key, new Detection("STRUCTURE", h.block(), f.name(), r, brg, elev, snr, 1, f.toWorld(f.bounds().getCenter())));
                     } else {

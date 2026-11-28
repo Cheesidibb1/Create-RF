@@ -13,6 +13,7 @@
   "block.createrf.antenna_loop": "Magnetic Loop",
   "block.createrf.antenna_patch": "Patch Panel",
   "block.createrf.antenna_array": "Phased Array Panel",
+  "block.createrf.antenna_horn": "Surveillance Horn",
   "item.createrf.walkie_talkie": "Walkie-Talkie",
   "item.createrf.node_programmer": "Node Programmer",
   "screen.createrf.nodes": "Node Programmer",

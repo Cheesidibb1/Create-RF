@@ -215,7 +215,7 @@ public class RadioPeripheral implements IPeripheral {
     private static AntennaSpec.Radiator aperture(AntennaSpec ant, double hz) {
         AntennaSpec.Radiator best = null;
         for (AntennaSpec.Radiator r : ant.radiators) {
-            if (r.kind() != AntennaSpec.Kind.DISH && r.kind() != AntennaSpec.Kind.ARRAY) continue;
+            if (r.kind() != AntennaSpec.Kind.DISH && r.kind() != AntennaSpec.Kind.ARRAY && r.kind() != AntennaSpec.Kind.HORN) continue;
             if (best == null || r.gainDbi(r.boresight(), hz) > best.gainDbi(best.boresight(), hz)) best = r;
         }
         return best;
@@ -240,7 +240,8 @@ public class RadioPeripheral implements IPeripheral {
     private static Map<String, Object> detMap(Radar.Detection d) {
         Map<String, Object> m = new HashMap<>();
         m.put("type", d.type());
-        m.put("block", d.block());
+        m.put("block", d.block() == null ? "" : d.block());
+        if (d.type().equals("ENTITY")) m.put("name", d.block());
         if (d.structure() != null) m.put("structure", d.structure());
         m.put("range", d.rangeM());
         m.put("bearing", d.bearingDeg());
@@ -264,6 +265,12 @@ public class RadioPeripheral implements IPeripheral {
         return out;
     }
 
+    /** Everything in the beam: blocks, structures (sub-levels, contraptions) and entities, each tagged with its type. */
+    @LuaFunction
+    public final List<Map<String, Object>> detectAll(Optional<Double> rangeBlocks) throws LuaException {
+        return detectBlocks(rangeBlocks);
+    }
+
     /** Like detectBlocks but only moving structures (Sable sub-levels, Create contraptions), one entry each. */
     @LuaFunction
     public final List<Map<String, Object>> detectStructures(Optional<Double> rangeBlocks) throws LuaException {
@@ -276,7 +283,7 @@ public class RadioPeripheral implements IPeripheral {
     public final Map<String, Object> getDish() throws LuaException {
         AntennaSpec ant = AntennaAssembly.scan(be.getLevel(), be.getBlockPos());
         for (AntennaSpec.Radiator r : ant.radiators) {
-            if ((r.kind() == AntennaSpec.Kind.DISH || r.kind() == AntennaSpec.Kind.ARRAY)) {
+            if ((r.kind() == AntennaSpec.Kind.DISH || r.kind() == AntennaSpec.Kind.ARRAY || r.kind() == AntennaSpec.Kind.HORN)) {
                 double hz = be.settings().hz();
                 Map<String, Object> m = new HashMap<>();
                 m.put("diameter", r.dishDiameterM());

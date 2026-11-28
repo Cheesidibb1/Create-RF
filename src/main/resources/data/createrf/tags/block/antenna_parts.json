@@ -11,6 +11,7 @@
     "createrf:antenna_discone",
     "createrf:antenna_loop",
     "createrf:antenna_patch",
-    "createrf:antenna_array"
+    "createrf:antenna_array",
+    "createrf:antenna_horn"
   ]
 }

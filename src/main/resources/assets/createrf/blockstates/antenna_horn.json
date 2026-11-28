@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "createrf:block/antenna_horn"
+    },
+    "facing=east": {
+      "model": "createrf:block/antenna_horn",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "createrf:block/antenna_horn",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createrf:block/antenna_horn",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrf:block/antenna_horn",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "createrf:block/antenna_horn",
+      "x": 90
+    }
+  }
+}

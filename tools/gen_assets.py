@@ -466,6 +466,19 @@ ar += [box([0, 0, 10.5], [1, 1, 16], "mast"), box([15, 0, 10.5], [16, 1, 16], "m
        box([0, 15, 10.5], [1, 16, 16], "mast"), box([15, 15, 10.5], [16, 16, 16], "mast")]
 model("antenna_array", T_ALL, ar)
 
+# --- surveillance horn: waveguide throat, flange, four flaring wall rings, lip
+hn = [box([5.5, 5.5, 13], [10.5, 10.5, 16], "dark"), box([4.5, 4.5, 12.5], [11.5, 11.5, 13.5], "brass")]
+for k in range(4):
+    half = 3.2 + k * 1.5
+    z0 = 12.5 - 3 * k - 3
+    z1 = z0 + 3
+    lo, hi = 8 - half, 8 + half
+    hn += [box([lo, lo, z0], [hi, lo + 1, z1], "steel"), box([lo, hi - 1, z0], [hi, hi, z1], "steel"),
+           box([lo, lo + 1, z0], [lo + 1, hi - 1, z1], "mast"), box([hi - 1, lo + 1, z0], [hi, hi - 1, z1], "mast")]
+hn += [box([0.5, 0.5, 0], [15.5, 1.5, 1], "brass"), box([0.5, 14.5, 0], [15.5, 15.5, 1], "brass"),
+       box([0.5, 1.5, 0], [1.5, 14.5, 1], "brass"), box([14.5, 1.5, 0], [15.5, 14.5, 1], "brass")]
+model("antenna_horn", T_ALL, hn)
+
 def bs(name, obj):
     js(os.path.join(A, "blockstates", name + ".json"), obj)
 
@@ -487,7 +500,7 @@ for f in ("north", "east", "south", "west", "up", "down"):
         el[f"facing={f},size={s}"] = v
 bs("antenna_element", {"variants": el})
 _fr = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}
-for _n in ("antenna_helix", "antenna_patch", "antenna_loop", "antenna_array"):
+for _n in ("antenna_helix", "antenna_patch", "antenna_loop", "antenna_array", "antenna_horn"):
     bs(_n, {"variants": {f"facing={f}": {"model": f"{MOD}:block/{_n}", **r} for f, r in _fr.items()}})
 bs("antenna_discone", {"variants": {"": {"model": f"{MOD}:block/antenna_discone"}}})
 bs("alternator", {"variants": {"axis=y": {"model": f"{MOD}:block/alternator"}, "axis=x": {"model": f"{MOD}:block/alternator", "x": 90, "y": 90}, "axis=z": {"model": f"{MOD}:block/alternator", "x": 90}}})
@@ -496,7 +509,7 @@ bs("antenna_dish", {"variants": {f"facing={f}": {"model": f"{MOD}:block/antenna_
 
 for n in ("radio", "antenna_tuner", "antenna_mast", "antenna_coil", "antenna_radial", "antenna_dish"):
     js(os.path.join(A, "models", "item", n + ".json"), {"parent": f"{MOD}:block/{n}"})
-for _n in ("antenna_helix", "antenna_discone", "antenna_loop", "antenna_patch", "antenna_array"):
+for _n in ("antenna_helix", "antenna_discone", "antenna_loop", "antenna_patch", "antenna_array", "antenna_horn"):
     js(os.path.join(A, "models", "item", _n + ".json"), {"parent": f"{MOD}:block/{_n}"})
 js(os.path.join(A, "models", "item", "alternator.json"), {"parent": f"{MOD}:block/alternator"})
 js(os.path.join(A, "models", "item", "antenna_coax.json"), {"parent": f"{MOD}:block/antenna_coax_item"})
@@ -511,7 +524,7 @@ lang = {
     "block.createrf.antenna_tuner": "Antenna Tuner", "block.createrf.antenna_coax": "Coax Feedline",
     "block.createrf.antenna_mast": "Antenna Mast", "block.createrf.antenna_coil": "Loading Coil",
     "block.createrf.antenna_radial": "Ground Radial", "block.createrf.antenna_element": "Yagi Element",
-    "block.createrf.antenna_dish": "Dish Panel", "block.createrf.alternator": "Alternator", "block.createrf.antenna_helix": "Helix Antenna", "block.createrf.antenna_discone": "Discone Antenna", "block.createrf.antenna_loop": "Magnetic Loop", "block.createrf.antenna_patch": "Patch Panel", "block.createrf.antenna_array": "Phased Array Panel",
+    "block.createrf.antenna_dish": "Dish Panel", "block.createrf.alternator": "Alternator", "block.createrf.antenna_helix": "Helix Antenna", "block.createrf.antenna_discone": "Discone Antenna", "block.createrf.antenna_loop": "Magnetic Loop", "block.createrf.antenna_patch": "Patch Panel", "block.createrf.antenna_array": "Phased Array Panel", "block.createrf.antenna_horn": "Surveillance Horn",
     "item.createrf.walkie_talkie": "Walkie-Talkie", "item.createrf.node_programmer": "Node Programmer", "screen.createrf.nodes": "Node Programmer", "key.createrf.nodes": "Open node programmer", "tooltip.createrf.programmer": "Use or press N: visual editor that writes Lua for CC: Tweaked computers.", "item.createrf.spectrum_analyzer": "Spectrum Analyzer",
     "itemGroup.createrf": "Create RF",
     "message.createrf.element_length": "Element length: %s m",
@@ -549,7 +562,7 @@ def drop(name):
                                               "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
 
-for n in ("antenna_tuner", "antenna_coax", "antenna_mast", "antenna_coil", "antenna_radial", "antenna_element", "antenna_dish", "antenna_helix", "antenna_discone", "antenna_loop", "antenna_patch", "antenna_array"):
+for n in ("antenna_tuner", "antenna_coax", "antenna_mast", "antenna_coil", "antenna_radial", "antenna_element", "antenna_dish", "antenna_helix", "antenna_discone", "antenna_loop", "antenna_patch", "antenna_array", "antenna_horn"):
     drop(n)
 js(os.path.join(D, "loot_table", "blocks", "radio.json"),
    {"type": "minecraft:block", "pools": [{"rolls": 1, "conditions": [{"condition": "minecraft:survives_explosion"}], "entries": [
@@ -589,11 +602,12 @@ shaped("antenna_discone", [" I ", "ICI", "III"], {"I": I, "C": C}, f"{MOD}:anten
 shaped("antenna_loop", ["CCC", "C C", "CCC"], {"C": C}, f"{MOD}:antenna_loop")
 shaped("antenna_patch", ["ICI", "CCC"], {"I": I, "C": C}, f"{MOD}:antenna_patch", 2)
 shaped("antenna_array", ["CRC", "ICI", "III"], {"I": I, "C": C, "R": R}, f"{MOD}:antenna_array", 2)
+shaped("antenna_horn", [" I ", "ICI", "III"], {"I": I, "C": C}, f"{MOD}:antenna_horn")
 shaped("node_programmer", ["PGP", "CRC", "III"], {"P": "minecraft:paper", "G": "minecraft:glass_pane", "C": C, "R": R, "I": I}, f"{MOD}:node_programmer")
 shaped("antenna_dish", ["III", "ICI", " I "], {"I": I, "C": C}, f"{MOD}:antenna_dish", 2)
 
 # ---------------------------------------------------------------- tags
-parts = ["antenna_tuner", "antenna_coax", "antenna_mast", "antenna_coil", "antenna_radial", "antenna_element", "antenna_dish", "antenna_helix", "antenna_discone", "antenna_loop", "antenna_patch", "antenna_array"]
+parts = ["antenna_tuner", "antenna_coax", "antenna_mast", "antenna_coil", "antenna_radial", "antenna_element", "antenna_dish", "antenna_helix", "antenna_discone", "antenna_loop", "antenna_patch", "antenna_array", "antenna_horn"]
 js(os.path.join(D, "tags", "block", "antenna_parts.json"), {"values": [f"{MOD}:{p}" for p in parts]})
 js(os.path.join(ROOT, "resources", "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
    {"values": [f"{MOD}:radio"] + [f"{MOD}:{p}" for p in parts] + [{"id": f"{MOD}:alternator", "required": False}]})

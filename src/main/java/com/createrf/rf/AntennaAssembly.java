@@ -76,6 +76,7 @@ public final class AntennaAssembly {
         Map<Direction, List<BlockState>> patches = new EnumMap<>(Direction.class);
         Map<Direction, Integer> arrays = new EnumMap<>(Direction.class);
         Map<Direction, Double> arrayF = new EnumMap<>(Direction.class);
+        Map<Direction, Integer> horns = new EnumMap<>(Direction.class);
         int discones = 0;
         Vec3 sum = Vec3.ZERO;
         for (BlockPos p : parts) {
@@ -98,6 +99,7 @@ public final class AntennaAssembly {
                     arrays.merge(s.getValue(AntennaPartBlock.FACING), 1, Integer::sum);
                     arrayF.merge(s.getValue(AntennaPartBlock.FACING), AntennaPartBlock.arrayResonanceHz(s), Double::sum);
                 }
+                case HORN -> horns.merge(s.getValue(AntennaPartBlock.FACING), 1, Integer::sum);
                 case DISCONE -> discones++;
                 default -> { }
             }
@@ -196,6 +198,14 @@ public final class AntennaAssembly {
             spec.radiators.add(r);
             spec.summary.add(String.format(Locale.ROOT, "Phased array of %d panels facing %s, tuned %s (15%% bandwidth), gain %.1f dBi, beamwidth %.1f deg: a pencil beam; can run radar",
                     n, e.getKey().getName(), Rf.formatHz(f0), r.peakAt(f0), r.beamwidthDeg(f0)));
+        }
+        for (Map.Entry<Direction, Integer> e : horns.entrySet()) {
+            int n = Math.min(e.getValue(), 100);
+            Vec3 axis = dirOf(level, originCentre, e.getKey());
+            AntennaSpec.Radiator r = new AntennaSpec.Radiator(AntennaSpec.Kind.HORN, 0, 1, 0, 0.5, axis, 0, 30, 1.0, n, 0);
+            spec.radiators.add(r);
+            spec.summary.add(String.format(Locale.ROOT, "Surveillance horn x%d facing %s: broadband (no tuning), %.1f dBi and %.1f deg beam at 10 GHz; radar can detect everything in the beam with detectAll()",
+                    n, e.getKey().getName(), r.peakAt(10e9), r.beamwidthDeg(10e9)));
         }
         if (spec.radiators.isEmpty()) {
             AntennaSpec w = AntennaSpec.whip(spec.phaseCentre);

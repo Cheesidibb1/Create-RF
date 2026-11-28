@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * together by {@code AntennaAssembly}.
  */
 public class AntennaPartBlock extends Block {
-    public enum Part { TUNER, COAX, MAST, COIL, RADIAL, ELEMENT, DISH, HELIX, DISCONE, LOOP, PATCH, ARRAY }
+    public enum Part { TUNER, COAX, MAST, COIL, RADIAL, ELEMENT, DISH, HELIX, DISCONE, LOOP, PATCH, ARRAY, HORN }
 
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     /** Element length selector: length = (size + 2) * 0.125 m. */
@@ -54,7 +54,7 @@ public class AntennaPartBlock extends Block {
         BlockState s = defaultBlockState();
         return switch (part) {
             case ELEMENT -> s.setValue(FACING, ctx.getHorizontalDirection());
-            case DISH, HELIX, PATCH, ARRAY -> s.setValue(FACING, ctx.getNearestLookingDirection());
+            case DISH, HELIX, PATCH, ARRAY, HORN -> s.setValue(FACING, ctx.getNearestLookingDirection());
             case LOOP -> s.setValue(FACING, ctx.getNearestLookingDirection());
             default -> s;
         };
@@ -158,7 +158,7 @@ public class AntennaPartBlock extends Block {
             case DISCONE -> Block.box(2, 0, 2, 14, 16, 14);
             case HELIX -> Block.box(3, 0, 3, 13, 16, 13);
             case LOOP -> loopShape(state.getValue(FACING).getAxis());
-            case PATCH, ARRAY -> switch (state.getValue(FACING)) {
+            case PATCH, ARRAY, HORN -> switch (state.getValue(FACING)) {
                 case NORTH -> Block.box(1, 1, 11, 15, 15, 16);
                 case SOUTH -> Block.box(1, 1, 0, 15, 15, 5);
                 case WEST -> Block.box(11, 1, 1, 16, 15, 15);

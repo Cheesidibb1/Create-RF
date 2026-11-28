@@ -151,6 +151,12 @@ public final class NodeTypes {
                     g.line("local _ok" + g.id() + ", " + g.var(1) + " = pcall(radio.detectBlocks, " + g.in(1) + ")");
                     g.line("if not _ok" + g.id() + " then print(\"radar: \" .. tostring(" + g.var(1) + ")) " + g.var(1) + " = {} end");
                 });
+        next(stmt("detect_all", "Detect Everything", "Radar", RADAR)).in("Range blocks", PinType.NUMBER, "256").out("Hits", PinType.TABLE)
+                .help("Everything in the beam: blocks, sub-levels and entities. Each hit has type (BLOCK, STRUCTURE or ENTITY), block, structure, name, range, bearing, elevation, snr.")
+                .emit(g -> {
+                    g.line("local _ok" + g.id() + ", " + g.var(1) + " = pcall(radio.detectAll, " + g.in(1) + ")");
+                    g.line("if not _ok" + g.id() + " then print(\"radar: \" .. tostring(" + g.var(1) + ")) " + g.var(1) + " = {} end");
+                });
         next(stmt("detect_structures", "Detect Structures", "Radar", RADAR)).in("Range blocks", PinType.NUMBER, "256").out("Hits", PinType.TABLE)
                 .help("Finds sub-levels and contraptions inside the beam, one hit each, with a name and centre position.")
                 .emit(g -> {
@@ -167,7 +173,7 @@ public final class NodeTypes {
                             + " = \"\", \"\", 0, 0, 0, 0");
                     g.line("for _, _h" + g.id() + " in ipairs(" + g.in(1) + ") do");
                     g.line("  " + g.var(2) + ", " + g.var(3) + ", " + g.var(4) + ", " + g.var(5) + ", " + g.var(6) + ", " + g.var(7)
-                            + " = _h" + g.id() + ".block, _h" + g.id() + ".structure or \"\", _h" + g.id() + ".range, _h" + g.id() + ".bearing, _h" + g.id()
+                            + " = _h" + g.id() + ".block or \"\", _h" + g.id() + ".structure or \"\", _h" + g.id() + ".range, _h" + g.id() + ".bearing, _h" + g.id()
                             + ".elevation, _h" + g.id() + ".snr");
                     g.block("Each");
                     g.line("end");

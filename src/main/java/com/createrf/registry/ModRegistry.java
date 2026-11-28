@@ -60,6 +60,7 @@ public final class ModRegistry {
     public static final DeferredBlock<AntennaPartBlock> LOOP = BLOCKS.register("antenna_loop", () -> new AntennaPartBlock(Part.LOOP, metal()));
     public static final DeferredBlock<AntennaPartBlock> PATCH = BLOCKS.register("antenna_patch", () -> new AntennaPartBlock(Part.PATCH, metal()));
     public static final DeferredBlock<AntennaPartBlock> ARRAY = BLOCKS.register("antenna_array", () -> new AntennaPartBlock(Part.ARRAY, metal()));
+    public static final DeferredBlock<AntennaPartBlock> HORN = BLOCKS.register("antenna_horn", () -> new AntennaPartBlock(Part.HORN, metal()));
     public static final DeferredBlock<AntennaPartBlock> DISH = BLOCKS.register("antenna_dish", () -> new AntennaPartBlock(Part.DISH, metal()));
 
     // ---- items ----
@@ -75,6 +76,7 @@ public final class ModRegistry {
     public static final DeferredItem<BlockItem> DISCONE_ITEM = ITEMS.registerSimpleBlockItem("antenna_discone", DISCONE);
     public static final DeferredItem<BlockItem> LOOP_ITEM = ITEMS.registerSimpleBlockItem("antenna_loop", LOOP);
     public static final DeferredItem<BlockItem> ARRAY_ITEM = ITEMS.registerSimpleBlockItem("antenna_array", ARRAY);
+    public static final DeferredItem<BlockItem> HORN_ITEM = ITEMS.registerSimpleBlockItem("antenna_horn", HORN);
     public static final DeferredItem<BlockItem> PATCH_ITEM = ITEMS.registerSimpleBlockItem("antenna_patch", PATCH);
     public static final DeferredItem<WalkieTalkieItem> WALKIE = ITEMS.register("walkie_talkie",
             () -> new WalkieTalkieItem(new Item.Properties().stacksTo(1)));
@@ -113,6 +115,7 @@ public final class ModRegistry {
                         out.accept(LOOP_ITEM.get());
                         out.accept(PATCH_ITEM.get());
                         out.accept(ARRAY_ITEM.get());
+                        out.accept(HORN_ITEM.get());
                         if (net.neoforged.fml.ModList.get().isLoaded("create")) out.accept(CreateRegistry.ALTERNATOR_ITEM.get());
                     }).build());
 
