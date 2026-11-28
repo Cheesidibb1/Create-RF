@@ -4,7 +4,7 @@ import com.createrf.nodes.NodeGraph.Node;
 
 /** Ready-made graphs for the editor's Example button. */
 public final class NodeExamples {
-    public static final String[] NAMES = {"Message logger", "Radar sweep logger", "Band scanner"};
+    public static final String[] NAMES = {"Message logger", "Radar sweep logger", "Band scanner", "Signal monitor"};
 
     private NodeExamples() {}
 
@@ -49,6 +49,32 @@ public final class NodeExamples {
                 g.connect(each.id, 1, print.id, 0);
                 g.connect(each.id, 3, join.id, 1);
                 g.connect(join.id, 0, print.id, 1);
+            }
+            case 3 -> {
+                // live signal meter on a monitor: text readout plus a progress bar
+                Node start = n(g, "start", 20, 20);
+                Node clear = n(g, "mon_clear", 170, 20);
+                Node loop = n(g, "forever", 340, 20);
+                Node sig = n(g, "get_signal", 510, 20);
+                Node write = n(g, "mon_write", 690, 20);
+                Node bar = n(g, "mon_bar", 890, 20);
+                Node join = n(g, "join", 690, 230);
+                Node math = n(g, "math", 510, 230);
+                loop.values.put("Delay (s)", "0.5");
+                join.values.put("A", "Signal level: ");
+                math.values.put("Op + - * / % ^", "/");
+                math.values.put("B", "15");
+                write.values.put("Y", "1");
+                bar.values.put("Y", "3");
+                g.connect(start.id, 0, clear.id, 0);
+                g.connect(clear.id, 0, loop.id, 0);
+                g.connect(loop.id, 0, sig.id, 0);
+                g.connect(sig.id, 0, write.id, 0);
+                g.connect(write.id, 0, bar.id, 0);
+                g.connect(sig.id, 4, join.id, 1);
+                g.connect(join.id, 0, write.id, 4);
+                g.connect(sig.id, 4, math.id, 0);
+                g.connect(math.id, 0, bar.id, 5);
             }
             default -> {
                 Node start = n(g, "start", 20, 20);
