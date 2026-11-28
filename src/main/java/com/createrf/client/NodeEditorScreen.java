@@ -36,6 +36,7 @@ public class NodeEditorScreen extends Screen {
 
     private NodeGraph graph = lastGraph;
     private double panX = 12, panY = 8;
+    private double zoom = 1.0;
     private int palScroll, codeScroll;
     private String code = "";
     private List<String> codeLines = List.of();
@@ -152,6 +153,7 @@ public class NodeEditorScreen extends Screen {
         lastExample++;
         panX = 12;
         panY = 8;
+        zoom = 1.0;
         dirty = true;
     }
 
@@ -159,6 +161,9 @@ public class NodeEditorScreen extends Screen {
 
     private int cx0() { return PAL_W; }
     private int cx1() { return showCode ? width - CODE_W : width; }
+    /** Right and bottom edge of the canvas in unzoomed (node) space. */
+    private double lx1() { return cx0() + (cx1() - cx0()) / zoom; }
+    private double ly1() { return TOP + (height - TOP) / zoom; }
 
     private int rows(Node n) {
         return Math.max(n.type.in.size(), n.type.out.size());
@@ -202,10 +207,15 @@ public class NodeEditorScreen extends Screen {
     private void drawCanvas(GuiGraphics g, int mx, int my) {
         g.enableScissor(cx0(), TOP, cx1(), height - 12);
         g.fill(cx0(), TOP, cx1(), height, 0xFF111A22);
+        double zmx = cx0() + (mx - cx0()) / zoom, zmy = TOP + (my - TOP) / zoom;
+        g.pose().pushPose();
+        g.pose().translate(cx0(), TOP, 0);
+        g.pose().scale((float) zoom, (float) zoom, 1f);
+        g.pose().translate(-cx0(), -TOP, 0);
         int grid = 24;
         int ox = (int) (panX % grid), oy = (int) (panY % grid);
-        for (int x = cx0() + ox; x < cx1(); x += grid)
-            for (int y = TOP + oy; y < height; y += grid) g.fill(x, y, x + 1, y + 1, 0xFF1F2B36);
+        for (int x = cx0() + ox; x < lx1(); x += grid)
+            for (int y = TOP + oy; y < ly1(); y += grid) g.fill(x, y, x + 1, y + 1, 0xFF1F2B36);
 
         for (NodeGraph.Link l : graph.links) {
             Node a = graph.node(l.fromNode()), b = graph.node(l.toNode());
@@ -215,9 +225,11 @@ public class NodeEditorScreen extends Screen {
         }
         if (linkNode != null) {
             PinType t = linkNode.type.out.get(linkPin).type();
-            wire(g, outX(linkNode), pinY(linkNode, linkPin), mx, my, 0xFF000000 | t.color, t == PinType.EXEC);
+            wire(g, outX(linkNode), pinY(linkNode, linkPin), zmx, zmy, 0xFF000000 | t.color, t == PinType.EXEC);
         }
         for (Node n : graph.nodes) drawNode(g, n, mx, my);
+        g.pose().popPose();
+        g.drawString(font, String.format("zoom %d%%  (scroll)", Math.round(zoom * 100)), cx0() + 4, height - 21, 0xFF4F6678, false);
         g.disableScissor();
         g.renderOutline(cx0(), TOP, cx1() - cx0(), height - TOP, 0xFF26343F);
     }
@@ -236,7 +248,7 @@ public class NodeEditorScreen extends Screen {
 
     private void drawNode(GuiGraphics g, Node n, int mx, int my) {
         int x = (int) sx(n), y = (int) sy(n), h = nodeH(n);
-        if (x > cx1() || x + NODE_W < cx0() || y > height || y + h < TOP) return;
+        if (x > lx1() || x + NODE_W < cx0() || y > ly1() || y + h < TOP) return;
         g.fill(x - 1, y - 1, x + NODE_W + 1, y + h + 1, 0xFF05080B);
         g.fill(x, y, x + NODE_W, y + h, 0xFF202C37);
         g.fill(x, y, x + NODE_W, y + HEAD, n.type.color);
@@ -338,9 +350,9 @@ public class NodeEditorScreen extends Screen {
         editNode = n;
         editPin = pin;
         NodeType.Pin p = n.type.in.get(pin);
-        editBox.setX((int) sx(n) + 10);
-        editBox.setY((int) pinY(n, pin) - 6);
-        editBox.setWidth(NODE_W - 20);
+        editBox.setX((int) (cx0() + (sx(n) + 10 - cx0()) * zoom));
+        editBox.setY((int) (TOP + (pinY(n, pin) - 6 - TOP) * zoom));
+        editBox.setWidth((int) ((NODE_W - 20) * zoom));
         editBox.setValue(n.value(p));
         editBox.setVisible(true);
         setFocused(editBox);
@@ -369,6 +381,8 @@ public class NodeEditorScreen extends Screen {
             return true;
         }
         if (mx < cx0() || mx >= cx1() || my < TOP) return false;
+        mx = cx0() + (mx - cx0()) / zoom;
+        my = TOP + (my - TOP) / zoom;
         for (int idx = graph.nodes.size() - 1; idx >= 0; idx--) {
             Node n = graph.nodes.get(idx);
             double x = sx(n), y = sy(n);
@@ -431,13 +445,15 @@ public class NodeEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy) {
         if (dragNode != null) {
+            mx = cx0() + (mx - cx0()) / zoom;
+            my = TOP + (my - TOP) / zoom;
             dragNode.x = mx - dragDX - cx0() - panX;
             dragNode.y = my - dragDY - TOP - panY;
             return true;
         }
         if (panning) {
-            panX += dx;
-            panY += dy;
+            panX += dx / zoom;
+            panY += dy / zoom;
             return true;
         }
         return super.mouseDragged(mx, my, btn, dx, dy);
@@ -446,6 +462,8 @@ public class NodeEditorScreen extends Screen {
     @Override
     public boolean mouseReleased(double mx, double my, int btn) {
         if (linkNode != null) {
+            mx = cx0() + (mx - cx0()) / zoom;
+            my = TOP + (my - TOP) / zoom;
             for (Node n : graph.nodes) {
                 for (int i = 0; i < n.type.in.size(); i++) {
                     if (Math.abs(mx - inX(n)) < 9 && Math.abs(my - pinY(n, i)) < 7) {
@@ -471,8 +489,17 @@ public class NodeEditorScreen extends Screen {
             codeScroll = Math.max(0, codeScroll - (int) (sys * 27));
             return true;
         }
-        if (hasShiftDown()) panX += sys * 30;
-        else panY += sys * 30;
+        if (hasShiftDown()) {
+            panX += sys * 30 / zoom;
+        } else if (hasControlDown()) {
+            panY += sys * 30 / zoom;
+        } else {
+            double nz = Math.max(0.4, Math.min(2.5, zoom * (sys > 0 ? 1.1 : 1 / 1.1)));
+            double px = (mx - cx0()) / zoom - panX, py = (my - TOP) / zoom - panY; // node-space point under the cursor
+            zoom = nz;
+            panX = (mx - cx0()) / zoom - px;
+            panY = (my - TOP) / zoom - py;
+        }
         return true;
     }
 

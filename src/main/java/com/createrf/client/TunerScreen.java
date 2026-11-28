@@ -66,10 +66,14 @@ public class TunerScreen extends Screen {
             }
         }
         double ratio = d.hi() / d.lo();
+        double hoverFlag = -1;
         for (double m : d.marks()) {
             if (m < d.lo() || m > d.hi()) continue;
             int xx = gx + (int) (Math.log(m / d.lo()) / Math.log(ratio) * (gw - 1));
-            g.fill(xx, gy, xx + 1, gy + gh, 0xFF805020);
+            g.fill(xx, gy, xx + 1, gy + gh, 0xFFFF9A30);
+            // flag: pennant on the pole, so resonances stand out from the gridlines
+            for (int fy = 0; fy < 5; fy++) g.fill(xx + 1, gy + fy, xx + 1 + Math.max(1, 6 - fy * 2 / 1), gy + fy + 1, 0xFFFFC040);
+            if (mx >= xx - 3 && mx <= xx + 6 && my >= gy && my < gy + gh) hoverFlag = m;
         }
         int n = gains.size();
         int prevY = -1;
@@ -83,13 +87,15 @@ public class TunerScreen extends Screen {
         g.drawString(font, Rf.formatHz(d.lo()), gx, gy + gh + 2, 0xFF8090A0, false);
         String hiS = Rf.formatHz(d.hi());
         g.drawString(font, hiS, gx + gw - font.width(hiS), gy + gh + 2, 0xFF8090A0, false);
-        if (mx >= gx && mx < gx + gw && my >= gy && my < gy + gh) {
+        if (hoverFlag > 0) {
+            g.renderTooltip(font, Component.literal("Resonant frequency: " + Rf.formatHz(hoverFlag)), mx, my);
+        } else if (mx >= gx && mx < gx + gw && my >= gy && my < gy + gh) {
             double f = d.lo() * Math.pow(ratio, (mx - gx) / (double) (gw - 1));
             int idx = Math.min(n - 1, Math.max(0, (int) Math.round((mx - gx) / (double) (gw - 1) * (n - 1))));
             g.renderTooltip(font, Component.literal(String.format(Locale.ROOT, "%s  %+.1f dBi", Rf.formatHz(f), gains.get(idx))), mx, my);
         }
 
-        g.drawCenteredString(font, String.format(Locale.ROOT, "Trim %+d%%   (orange = resonances)", d.trim()), cx, top + 106, 0xFFFFFFFF);
+        g.drawCenteredString(font, String.format(Locale.ROOT, "Trim %+d%%   (flags = resonant frequencies)", d.trim()), cx, top + 106, 0xFFFFFFFF);
         int y = top + 152;
         for (String line : d.info().split("\n")) {
             for (FormattedCharSequence seq : font.split(Component.literal(line), 208)) {

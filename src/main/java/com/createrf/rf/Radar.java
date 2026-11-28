@@ -48,14 +48,34 @@ public final class Radar {
         Vec3 right = axis.cross(new Vec3(0, 1, 0));
         right = right.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : right.normalize();
         Vec3 upv = right.cross(axis).normalize();
-        final int k = 11;
+        final int k = 25;
         Map<Object, Detection> found = new HashMap<>();
         Map<Object, Integer> counts = new HashMap<>();
+        List<Vec3> dirs = new ArrayList<>();
         for (int i = 0; i < k; i++) {
             for (int j = 0; j < k; j++) {
                 double ox = (i - (k - 1) / 2.0) * bw / (k - 1), oy = (j - (k - 1) / 2.0) * bw / (k - 1);
                 if (Math.hypot(ox, oy) > bw / 2 + 1e-9) continue;
-                Vec3 d = axis.add(right.scale(ox)).add(upv.scale(oy)).normalize();
+                dirs.add(axis.add(right.scale(ox)).add(upv.scale(oy)).normalize());
+            }
+        }
+        // a small target (one block) can slip between grid rays, so also aim straight at every moving structure
+        // and entity near the beam: centre and corners of its bounds, kept only if inside the beam cone
+        double cosHalf = Math.cos(bw / 2);
+        List<AABB> boxes = new ArrayList<>();
+        for (RfWorld.Frame f : w.frames) boxes.add(f.bounds());
+        for (net.minecraft.world.entity.Entity e : w.entities) boxes.add(e.getBoundingBox());
+        for (AABB b : boxes) {
+            for (int c = 0; c < 9; c++) {
+                Vec3 t = c == 8 ? b.getCenter() : new Vec3((c & 1) == 0 ? b.minX : b.maxX, (c & 2) == 0 ? b.minY : b.maxY, (c & 4) == 0 ? b.minZ : b.maxZ);
+                Vec3 v = t.subtract(origin);
+                if (v.lengthSqr() < 1e-6) continue;
+                Vec3 dd = v.normalize();
+                if (dd.dot(axis) >= cosHalf) dirs.add(dd);
+            }
+        }
+        {
+            for (Vec3 d : dirs) {
                 RfWorld.Hit h = w.raycast(origin, d, maxRangeBlocks);
                 if (h == null) continue;
                 boolean ent = h.source() instanceof Entity;
