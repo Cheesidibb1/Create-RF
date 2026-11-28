@@ -215,9 +215,9 @@ public class RadioPeripheral implements IPeripheral {
         AntennaSpec.Radiator dish = aperture(ant, hz);
         if (dish == null) throw new LuaException("detection needs a dish or phased array antenna attached to the radio");
         long now = sl.getGameTime();
-        if (now - be.lastPulseTick < 4) throw new LuaException("radar still cycling, wait 4 ticks between pulses");
+        if (now - be.lastDetectTick < 4) throw new LuaException("radar still cycling, wait 4 ticks between pulses");
         if (!be.consume(be.settings().powerW() * 60)) throw new LuaException("not enough power");
-        be.lastPulseTick = now;
+        be.lastDetectTick = now;
         double gain = dish.peakAt(hz) - dish.lossDb() - ant.feedLossDb(hz);
         double range = Math.min(rangeBlocks.orElse((double) Radar.maxRange()), Radar.maxRange());
         return Radar.detect(sl, ant.phaseCentre, hz, be.settings().powerW(), gain, dish.beamwidthDeg(hz), dish.boresight(), range);

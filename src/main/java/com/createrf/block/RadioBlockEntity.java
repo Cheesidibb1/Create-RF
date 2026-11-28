@@ -105,6 +105,7 @@ public class RadioBlockEntity extends BlockEntity implements RfNetwork.Receiver 
 
     /** Game tick of the last radar pulse (throttle for CC pulse()). */
     public long lastPulseTick = -100;
+    public long lastDetectTick = -100;
 
     public boolean consume(int fe) {
         if (!Config.REQUIRE_ENERGY.get()) return true;
