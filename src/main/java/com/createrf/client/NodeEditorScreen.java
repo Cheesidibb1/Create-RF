@@ -264,7 +264,7 @@ public class NodeEditorScreen extends Screen {
                 label = p.name() + ": " + v;
                 col = 0xFF9FB4C4;
             }
-            g.drawString(font, font.plainSubstrByWidth(label, NODE_W / 2 + 6), x + 7, py - 4, col, false);
+            g.drawString(font, font.plainSubstrByWidth(label, i < n.type.out.size() ? NODE_W / 2 + 6 : NODE_W - 12), x + 7, py - 4, col, false);
         }
         for (int i = 0; i < n.type.out.size(); i++) {
             NodeType.Pin p = n.type.out.get(i);

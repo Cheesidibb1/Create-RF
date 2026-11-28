@@ -39,11 +39,12 @@ final class PeripheralNodes {
         dev("mon_write", "Monitor Write At", "Monitor", PERI, "monitor").in("X", PinType.NUMBER, "1").in("Y", PinType.NUMBER, "1").in("Text", PinType.TEXT, "hello")
                 .help("Writes text at a column and row of the monitor.")
                 .emit(g -> { open(g); g.line(p(g) + ".setCursorPos(" + g.in(2) + ", " + g.in(3) + ") " + p(g) + ".write(" + g.in(4) + ")"); });
-        dev("mon_colors", "Monitor Colors", "Monitor", PERI, "monitor").in("Text color", PinType.TEXT, "white").in("Background", PinType.TEXT, "black")
-                .help("Colour names: white, orange, magenta, lightBlue, yellow, lime, pink, gray, lightGray, cyan, purple, blue, brown, green, red, black.")
+        dev("mon_colors", "Monitor Colors", "Monitor", PERI, "monitor").in("Text color", PinType.TEXT, "white").in("Background", PinType.TEXT, "black").in("Fill screen", PinType.BOOL, "true")
+                .help("Sets the colours for later writes. With Fill screen on it also clears the monitor so the whole background takes the new colour (this erases existing text). Colour names: white, orange, magenta, lightBlue, yellow, lime, pink, gray, lightGray, cyan, purple, blue, brown, green, red, black.")
                 .emit(g -> {
                     open(g);
                     g.line(p(g) + ".setTextColor(colors[" + g.in(2) + "] or colors.white) " + p(g) + ".setBackgroundColor(colors[" + g.in(3) + "] or colors.black)");
+                    g.line("if " + g.in(4) + " then " + p(g) + ".clear() " + p(g) + ".setCursorPos(1, 1) end");
                 });
         dev("mon_bar", "Monitor Bar", "Monitor", PERI, "monitor").in("X", PinType.NUMBER, "1").in("Y", PinType.NUMBER, "1")
                 .in("Width", PinType.NUMBER, "20").in("Value 0-1", PinType.NUMBER, "0.5").in("Color", PinType.TEXT, "lime")
