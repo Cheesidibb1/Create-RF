@@ -131,8 +131,11 @@ public final class NodeTypes {
                 .help("Runs Each once per radar echo, then continues with Next.")
                 .emit(g -> {
                     // outputs: Next=0, Each=1, Kind=2 ... RCS=8
+                    // declared outside the loop so they stay usable after it (holding the last echo, or empty/0 when none)
+                    g.line("local " + g.var(2) + ", " + g.var(3) + ", " + g.var(4) + ", " + g.var(5) + ", " + g.var(6) + ", " + g.var(7) + ", " + g.var(8)
+                            + " = \"\", \"\", 0, 0, 0, 0, 0");
                     g.line("for _, _e" + g.id() + " in ipairs(" + g.in(1) + ") do");
-                    g.line("  local " + g.var(2) + ", " + g.var(3) + ", " + g.var(4) + ", " + g.var(5) + ", " + g.var(6) + ", " + g.var(7) + ", " + g.var(8)
+                    g.line("  " + g.var(2) + ", " + g.var(3) + ", " + g.var(4) + ", " + g.var(5) + ", " + g.var(6) + ", " + g.var(7) + ", " + g.var(8)
                             + " = _e" + g.id() + ".kind, _e" + g.id() + ".name, _e" + g.id() + ".range, _e" + g.id() + ".bearing, _e" + g.id()
                             + ".elevation, _e" + g.id() + ".snr, _e" + g.id() + ".rcsDbsm");
                     g.block("Each");
@@ -156,8 +159,11 @@ public final class NodeTypes {
                 .out("Elevation", PinType.NUMBER).out("SNR dB", PinType.NUMBER)
                 .help("Runs Each once per detected block or structure, then continues with Next. Structure is empty for plain blocks.")
                 .emit(g -> {
+                    // declared outside the loop so they stay usable after it (holding the last hit, or empty/0 when none)
+                    g.line("local " + g.var(2) + ", " + g.var(3) + ", " + g.var(4) + ", " + g.var(5) + ", " + g.var(6) + ", " + g.var(7)
+                            + " = \"\", \"\", 0, 0, 0, 0");
                     g.line("for _, _h" + g.id() + " in ipairs(" + g.in(1) + ") do");
-                    g.line("  local " + g.var(2) + ", " + g.var(3) + ", " + g.var(4) + ", " + g.var(5) + ", " + g.var(6) + ", " + g.var(7)
+                    g.line("  " + g.var(2) + ", " + g.var(3) + ", " + g.var(4) + ", " + g.var(5) + ", " + g.var(6) + ", " + g.var(7)
                             + " = _h" + g.id() + ".block, _h" + g.id() + ".structure or \"\", _h" + g.id() + ".range, _h" + g.id() + ".bearing, _h" + g.id()
                             + ".elevation, _h" + g.id() + ".snr");
                     g.block("Each");

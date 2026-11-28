@@ -78,8 +78,11 @@ public class SpectrumAnalyzerItem extends Item {
         for (AntennaSpec.Radiator r : spec.radiators) {
             if (r.boresight() == null || r.kind() == AntennaSpec.Kind.LOOP) continue;
             double h3 = r.halfAngleRad(hz, 3), h10 = r.halfAngleRad(hz, 10);
+            // radar apertures (dish, phased array) are drawn out to the radar's range so a pencil beam is visible
+            boolean radar = (r.kind() == AntennaSpec.Kind.DISH || r.kind() == AntennaSpec.Kind.ARRAY) && hz >= 100e6;
+            float len = radar ? (float) Math.min(com.createrf.rf.Radar.maxRange(), 256) : 40f;
             beams.add(new com.createrf.net.RfPackets.Beam(spec.phaseCentre.x, spec.phaseCentre.y, spec.phaseCentre.z,
-                    r.boresight().x, r.boresight().y, r.boresight().z, (float) h3, (float) h10, 40f, colors[i++ % colors.length]));
+                    r.boresight().x, r.boresight().y, r.boresight().z, (float) h3, (float) h10, len, radar ? 0xFF4040 : colors[i++ % colors.length]));
             sp.sendSystemMessage(Component.literal(String.format(Locale.ROOT,
                     "%s at %s: %.1f dBi peak, -3 dB beamwidth %.1f deg, -10 dB %.1f deg, front-to-back %.0f dB", r.kind(),
                     Rf.formatHz(hz), r.peakAt(hz), Math.toDegrees(h3) * 2, Math.toDegrees(h10) * 2, r.fbrDb())).withStyle(ChatFormatting.AQUA));
