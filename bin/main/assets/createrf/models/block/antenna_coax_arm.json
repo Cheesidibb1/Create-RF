@@ -1,0 +1,151 @@
+{
+  "textures": {
+    "particle": "createrf:block/detail_brass",
+    "brass": "createrf:block/detail_brass",
+    "dark": "createrf:block/detail_dark",
+    "led": "createrf:block/detail_led",
+    "mast": "createrf:block/antenna_mast",
+    "coil": "createrf:block/antenna_coil",
+    "steel": "createrf:block/radio_side",
+    "top": "createrf:block/radio_top",
+    "front": "createrf:block/radio_front"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        6.5,
+        0
+      ],
+      "to": [
+        9.5,
+        9.5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark",
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ]
+        },
+        "south": {
+          "texture": "#dark",
+          "uv": [
+            6.5,
+            6.5,
+            9.5,
+            9.5
+          ]
+        },
+        "east": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            6.5,
+            6,
+            9.5
+          ]
+        },
+        "west": {
+          "texture": "#dark",
+          "uv": [
+            0,
+            6.5,
+            6,
+            9.5
+          ]
+        },
+        "up": {
+          "texture": "#dark",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#dark",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.75,
+        5.75,
+        0
+      ],
+      "to": [
+        10.25,
+        10.25,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            5.75,
+            5.75,
+            10.25,
+            10.25
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            5.75,
+            5.75,
+            10.25,
+            10.25
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            5.75,
+            1.5,
+            10.25
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            5.75,
+            1.5,
+            10.25
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            5.75,
+            0,
+            10.25,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            5.75,
+            0,
+            10.25,
+            1.5
+          ]
+        }
+      }
+    }
+  ]
+}

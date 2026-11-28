@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "createrf:block/antenna_helix"
+    },
+    "facing=east": {
+      "model": "createrf:block/antenna_helix",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "createrf:block/antenna_helix",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "createrf:block/antenna_helix",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "createrf:block/antenna_helix",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "createrf:block/antenna_helix",
+      "x": 90
+    }
+  }
+}

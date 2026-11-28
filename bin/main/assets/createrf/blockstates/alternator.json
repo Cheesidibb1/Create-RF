@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "createrf:block/alternator"
+    },
+    "axis=x": {
+      "model": "createrf:block/alternator",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "createrf:block/alternator",
+      "x": 90
+    }
+  }
+}
