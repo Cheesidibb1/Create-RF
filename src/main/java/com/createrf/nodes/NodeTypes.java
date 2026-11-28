@@ -35,6 +35,14 @@ public final class NodeTypes {
         return t.out("Next", PinType.EXEC);
     }
 
+    static NodeType stmtNext(String id, String title, String cat, int color) {
+        return next(stmt(id, title, cat, color));
+    }
+
+    static NodeType pureNode(String id, String title, String cat, int color) {
+        return pure(id, title, cat, color);
+    }
+
     private static NodeType pure(String id, String title, String cat, int color) {
         return reg(new NodeType(id, title, cat, color));
     }
@@ -212,6 +220,8 @@ public final class NodeTypes {
         next(stmt("print", "Print", "Output", IO)).in("Text", PinType.TEXT, "hello").emit(g -> g.line("print(" + g.in(1) + ")"));
         next(stmt("redstone", "Set Redstone", "Output", IO)).in("Side", PinType.TEXT, "top").in("Power 0-15", PinType.NUMBER, "15")
                 .emit(g -> g.line("redstone.setAnalogOutput(" + g.in(1) + ", math.max(0, math.min(15, " + g.in(2) + ")))"));
+
+        PeripheralNodes.register();
     }
 
     /** Operators must be one of a fixed set so a typed constant can never inject code. */
