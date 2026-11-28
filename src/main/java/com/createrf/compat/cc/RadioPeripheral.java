@@ -165,7 +165,7 @@ public class RadioPeripheral implements IPeripheral {
         if (dish == null) throw new LuaException("pulse() needs a dish or phased array antenna attached to the radio");
         long now = sl.getGameTime();
         if (now - be.lastPulseTick < 4) throw new LuaException("radar still cycling, wait 4 ticks between pulses");
-        if (!be.consume(be.settings().powerW() * 40)) throw new LuaException("not enough power");
+        if (!be.consume(be.settings().powerW() * 40)) throw new LuaException(String.format("not enough power: this needs %d FE (%d W x 40) but the radio holds %d of %d FE. Lower the power or feed the radio more FE", be.settings().powerW() * 40, be.settings().powerW(), be.energy(), com.createrf.block.RadioBlockEntity.CAPACITY));
         be.lastPulseTick = now;
         double gain = dish.peakAt(hz) - dish.lossDb() - ant.feedLossDb(hz);
         double range = Math.min(rangeBlocks.orElse((double) Radar.maxRange()), Radar.maxRange());
@@ -230,7 +230,7 @@ public class RadioPeripheral implements IPeripheral {
         if (dish == null) throw new LuaException("detection needs a dish or phased array antenna attached to the radio");
         long now = sl.getGameTime();
         if (now - be.lastDetectTick < 4) throw new LuaException("radar still cycling, wait 4 ticks between pulses");
-        if (!be.consume(be.settings().powerW() * 60)) throw new LuaException("not enough power");
+        if (!be.consume(be.settings().powerW() * 60)) throw new LuaException(String.format("not enough power: this needs %d FE (%d W x 60) but the radio holds %d of %d FE. Lower the power or feed the radio more FE", be.settings().powerW() * 60, be.settings().powerW(), be.energy(), com.createrf.block.RadioBlockEntity.CAPACITY));
         be.lastDetectTick = now;
         double gain = dish.peakAt(hz) - dish.lossDb() - ant.feedLossDb(hz);
         double range = Math.min(rangeBlocks.orElse((double) Radar.maxRange()), Radar.maxRange());

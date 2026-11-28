@@ -5,3 +5,8 @@ run/
 .idea/
 *.iml
 out/
+bin/
+.eclipse/
+.settings/
+.classpath
+.project
