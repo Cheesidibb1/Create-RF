@@ -202,6 +202,9 @@ public final class NodeTypes {
         pure("logic", "And / Or", "Math", MATH).in("A", PinType.BOOL, "false").in("Op and or", PinType.TEXT, "and").in("B", PinType.BOOL, "false")
                 .out("Result", PinType.BOOL)
                 .expr((g, o) -> "(" + g.in(0) + (rawIs(g, 1, "or") ? " or " : " and ") + g.in(2) + ")");
+        pure("starts_with", "Starts With", "Math", MATH).in("Text", PinType.TEXT, "").in("Prefix", PinType.TEXT, ">>").out("Result", PinType.BOOL)
+                .help("True when Text begins with Prefix. Handy for marking relayed messages so a relay does not repeat them.")
+                .expr((g, o) -> "(string.sub(" + g.in(0) + ", 1, #" + g.in(1) + ") == " + g.in(1) + ")");
         pure("not", "Not", "Math", MATH).in("A", PinType.BOOL, "false").out("Result", PinType.BOOL).expr((g, o) -> "(not " + g.in(0) + ")");
         pure("join", "Join Text", "Math", MATH).in("A", PinType.TEXT, "").in("B", PinType.TEXT, "").out("Text", PinType.TEXT)
                 .expr((g, o) -> "(" + g.in(0) + " .. " + g.in(1) + ")");
