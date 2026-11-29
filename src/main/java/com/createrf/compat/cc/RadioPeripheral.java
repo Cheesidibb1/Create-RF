@@ -91,8 +91,22 @@ public class RadioPeripheral implements IPeripheral {
     @LuaFunction public final int getEnergy() { return be.energy(); }
 
     @LuaFunction
-    public final boolean transmit(String text) {
-        return be.transmit(text, null);
+    public final boolean transmit(String text, Optional<Double> hz) throws LuaException {
+        double f = hz.orElse(0.0);
+        if (f > 0 && !Band.inSpectrum(f)) throw new LuaException("frequency must be within 3 Hz and 300 GHz");
+        return be.transmit(text, null, f);
+    }
+
+    /** Also listen on this frequency (in addition to the tuned one): lets one radio serve as a two-band relay. */
+    @LuaFunction
+    public final void addListenFrequency(double hz) throws LuaException {
+        if (!Band.inSpectrum(hz)) throw new LuaException("frequency must be within 3 Hz and 300 GHz");
+        if (be.extraListen.size() < 8 && !be.extraListen.contains(hz)) be.extraListen.add(hz);
+    }
+
+    @LuaFunction
+    public final void clearListenFrequencies() {
+        be.extraListen.clear();
     }
 
     @LuaFunction

@@ -40,6 +40,8 @@ public final class RfNetwork {
         RadioSettings rxSettings();
         boolean canReceive();
         Object rxToken();
+        /** Extra frequencies this receiver also listens on (a multi-band relay); empty for ordinary radios. */
+        default java.util.List<Double> extraListenHz() { return java.util.List.of(); }
         void deliver(Transmission tx, LinkResult link, String text, boolean clean);
     }
 
@@ -141,6 +143,7 @@ public final class RfNetwork {
             AntennaSpec rant = cand.ant();
             double doppler = dopplerHz(tx, rx, rant, mpb);
             double offset = Math.abs(tx.hz + doppler - rs.hz());
+            for (double extra : rx.extraListenHz()) offset = Math.min(offset, Math.abs(tx.hz + doppler - extra));
             double halfWidth = tx.mode.bandwidthHz * 0.5;
             if (offset > tx.mode.bandwidthHz) continue; // adjacent channel: not even audible
             evaluated++;

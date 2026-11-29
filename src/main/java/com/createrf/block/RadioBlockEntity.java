@@ -133,7 +133,16 @@ public class RadioBlockEntity extends BlockEntity implements RfNetwork.Receiver 
 
     // ---- transmit ---------------------------------------------------------------------------------------------
 
+    public final List<Double> extraListen = new CopyOnWriteArrayList<>();
+
+    @Override public List<Double> extraListenHz() { return extraListen; }
+
     public boolean transmit(String text, @Nullable Player who) {
+        return transmit(text, who, 0);
+    }
+
+    /** Transmits on {@code hzOverride} (when above 0) instead of the tuned frequency. */
+    public boolean transmit(String text, @Nullable Player who, double hzOverride) {
         if (!(level instanceof ServerLevel sl)) return false;
         int cost = settings.powerW() * 20;
         if (Config.REQUIRE_ENERGY.get()) {
@@ -146,7 +155,7 @@ public class RadioBlockEntity extends BlockEntity implements RfNetwork.Receiver 
         }
         AntennaSpec ant = AntennaAssembly.scan(level, worldPosition);
         String cs = settings.callsign().isEmpty() ? (who != null ? who.getGameProfile().getName() : "RADIO") : settings.callsign();
-        int n = RfNetwork.transmit(new RfNetwork.Transmission(this, cs, sl, ant, ant.phaseCentre, settings.hz(), settings.mode(),
+        int n = RfNetwork.transmit(new RfNetwork.Transmission(this, cs, sl, ant, ant.phaseCentre, hzOverride > 0 ? hzOverride : settings.hz(), settings.mode(),
                 settings.powerW(), sl.getGameTime()), text);
         if (who != null) who.displayClientMessage(Component.translatable("message.createrf.sent", n), true);
         return true;

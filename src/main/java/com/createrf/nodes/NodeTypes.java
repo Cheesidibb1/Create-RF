@@ -99,9 +99,12 @@ public final class NodeTypes {
                 .emit(g -> g.line("radio.setPower(" + g.in(1) + ")"));
         next(stmt("set_listen", "Set Listening", "Radio", RADIO)).in("On", PinType.BOOL, "true")
                 .emit(g -> g.line("radio.setListening(" + g.in(1) + ")"));
-        next(stmt("transmit", "Transmit", "Radio", RADIO)).in("Text", PinType.TEXT, "hello")
-                .help("Sends a text transmission on the current frequency and mode.")
-                .emit(g -> g.line("radio.transmit(" + g.in(1) + ")"));
+        next(stmt("transmit", "Transmit", "Radio", RADIO)).in("Text", PinType.TEXT, "hello").in("On Hz", PinType.NUMBER, "0")
+                .help("Sends a text transmission on the current frequency and mode, or on On Hz when that is not 0 (without retuning the radio).")
+                .emit(g -> g.line("radio.transmit(" + g.in(1) + (g.in(2).equals("0") ? "" : ", " + g.in(2)) + ")"));
+        next(stmt("listen_also", "Also Listen On", "Radio", RADIO)).in("Hz", PinType.NUMBER, "1.9821M")
+                .help("Makes the radio hear this frequency as well as its tuned one (up to 8). Wait For Message then reports each message with its own frequency, so one radio can relay between two bands.")
+                .emit(g -> g.line("radio.addListenFrequency(" + g.in(1) + ")"));
         next(stmt("get_signal", "Get Signal", "Radio", RADIO)).out("SNR dB", PinType.NUMBER).out("Sender", PinType.TEXT)
                 .out("Text", PinType.TEXT).out("Level 0-15", PinType.NUMBER)
                 .help("The most recent received message and its strength.")
