@@ -28,6 +28,10 @@ public final class Config {
     public static final ModConfigSpec.IntValue RADIO_MAX_WATTS;
     public static final ModConfigSpec.IntValue RADAR_MAX_RANGE_BLOCKS;
 
+    public static final ModConfigSpec.BooleanValue CHAT_PROXIMITY;
+    public static final ModConfigSpec.DoubleValue CHAT_CLEAR_RANGE;
+    public static final ModConfigSpec.DoubleValue CHAT_MAX_RANGE;
+
     public enum EarthMode { AUTO, ON, OFF }
 
     static {
@@ -73,6 +77,14 @@ public final class Config {
         WALKIE_MAX_WATTS = b.defineInRange("walkieMaxWatts", 5, 1, 100);
         RADIO_MAX_WATTS = b.defineInRange("radioMaxWatts", 1000, 1, 100000);
         RADAR_MAX_RANGE_BLOCKS = b.defineInRange("radarMaxRangeBlocks", 1024, 32, 8192);
+        b.pop();
+
+        b.push("chat");
+        CHAT_PROXIMITY = b.comment("Realistic chat: normal chat only carries by voice (clear within clearRange, blurred out to maxRange, ALL CAPS shouts",
+                "carry twice as far, walls blur it, wool blocks it). Beyond that players need radios and antennas to talk.")
+                .define("proximityChat", true);
+        CHAT_CLEAR_RANGE = b.comment("Blocks within which chat is perfectly clear.").defineInRange("clearRange", 8.0, 1.0, 256.0);
+        CHAT_MAX_RANGE = b.comment("Blocks beyond which chat is not heard at all.").defineInRange("maxRange", 48.0, 2.0, 512.0);
         b.pop();
 
         SPEC = b.build();

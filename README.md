@@ -111,3 +111,7 @@ not used because its Registrate dependency is not on a public maven.
 ## Radar detection of blocks and sub-levels
 
 With a dish or phased array on the radio, `radio.detectBlocks(range)` resolves individual blocks inside the beam (block id, position, range, bearing, SNR) and `radio.detectStructures(range)` lists Sable sub-levels and Create contraptions (name, centre, range). The node editor has Detect Blocks, Detect Structures and For Each Hit nodes. Narrow beams resolve single blocks; wide ones blur.
+
+## Realistic chat
+
+Normal chat is proximity-based (code from the Realistic-chat project): clear within 8 blocks, increasingly blurred out to 48, ALL CAPS shouts carry twice as far, solid blocks add blur and wool blocks stop sound entirely. Beyond voice range players have to use radios and antennas. Radio and walkie-talkie messages are not affected. Toggle it or change the ranges in the `chat` section of the common config (`proximityChat`, `clearRange`, `maxRange`).

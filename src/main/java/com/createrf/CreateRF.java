@@ -41,6 +41,7 @@ public class CreateRF {
         modBus.addListener((RegisterPayloadHandlersEvent e) -> RfPackets.register(e));
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new RfMaterials.Loader()));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> RfCommands.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(com.createrf.chat.ProximityChat::onChat);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> RfNetwork.clearAll());
         if (FMLEnvironment.dist == Dist.CLIENT) com.createrf.client.ClientSetup.init(modBus);
     }
