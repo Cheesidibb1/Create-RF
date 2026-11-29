@@ -86,6 +86,9 @@ public final class NodeTypes {
                         + g.var(5) + ", " + g.var(6) + " = os.pullEvent(\"rf_message\")"));
 
         // ---- radio
+        next(stmt("select_radio", "Select Radio", "Radio", RADIO)).in("Radio", PinType.TEXT, "rf_radio_0")
+                .help("Chooses which radio the following radio nodes control, by network name (rf_radio_0, rf_radio_1, see the peripherals command) or side. Needed when a computer has two radios, such as a comm radio and a link radio.")
+                .emit(g -> g.line("radio = assert(peripheral.wrap(" + g.in(1) + ") or peripheral.find(" + g.in(1) + "), \"no radio named or typed \" .. " + g.in(1) + ")"));
         next(stmt("set_freq", "Set Frequency", "Radio", RADIO)).in("Hz", PinType.NUMBER, "146.52M")
                 .help("Tunes the radio. Accepts 146.52M, 7.1M, 100k, 9.4G.")
                 .emit(g -> g.line("radio.setFrequency(" + g.in(1) + ")"));
@@ -205,6 +208,9 @@ public final class NodeTypes {
         pure("starts_with", "Starts With", "Math", MATH).in("Text", PinType.TEXT, "").in("Prefix", PinType.TEXT, ">>").out("Result", PinType.BOOL)
                 .help("True when Text begins with Prefix. Handy for marking relayed messages so a relay does not repeat them.")
                 .expr((g, o) -> "(string.sub(" + g.in(0) + ", 1, #" + g.in(1) + ") == " + g.in(1) + ")");
+        pure("text_after", "Text Skip", "Math", MATH).in("Text", PinType.TEXT, "").in("Skip", PinType.NUMBER, "1").out("Text", PinType.TEXT)
+                .help("Text with the first Skip characters removed, e.g. to strip a tag like A| from a message.")
+                .expr((g, o) -> "string.sub(" + g.in(0) + ", " + g.in(1) + " + 1)");
         pure("not", "Not", "Math", MATH).in("A", PinType.BOOL, "false").out("Result", PinType.BOOL).expr((g, o) -> "(not " + g.in(0) + ")");
         pure("join", "Join Text", "Math", MATH).in("A", PinType.TEXT, "").in("B", PinType.TEXT, "").out("Text", PinType.TEXT)
                 .expr((g, o) -> "(" + g.in(0) + " .. " + g.in(1) + ")");
