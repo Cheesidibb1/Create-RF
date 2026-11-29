@@ -87,8 +87,8 @@ public final class NodeTypes {
 
         // ---- radio
         next(stmt("select_radio", "Select Radio", "Radio", RADIO)).in("Radio", PinType.TEXT, "rf_radio_0")
-                .help("Chooses which radio the following radio nodes control, by network name (rf_radio_0, rf_radio_1, see the peripherals command) or side. Needed when a computer has two radios, such as a comm radio and a link radio.")
-                .emit(g -> g.line("radio = assert(peripheral.wrap(" + g.in(1) + ") or peripheral.find(" + g.in(1) + "), \"no radio named or typed \" .. " + g.in(1) + ")"));
+                .help("Chooses which radio the following radio nodes control, by side or network name (see the peripherals command). rf_radio_0, rf_radio_1... mean the first, second... radio in alphabetical order of their names. Needed when a computer has two radios, such as a comm radio and a link radio.")
+                .emit(g -> g.line("radio = (function(n) local w = peripheral.wrap(n) if w then return w end local t = {} for _, nm in ipairs(peripheral.getNames()) do if peripheral.getType(nm) == 'rf_radio' then t[#t + 1] = nm end end table.sort(t) local i = tonumber(string.match(n, 'rf_radio_(%d+)$')) if i and t[i + 1] then return peripheral.wrap(t[i + 1]) end error('no radio ' .. n .. '; radios found: ' .. (#t > 0 and table.concat(t, ', ') or 'none')) end)(" + g.in(1) + ")"));
         next(stmt("set_freq", "Set Frequency", "Radio", RADIO)).in("Hz", PinType.NUMBER, "146.52M")
                 .help("Tunes the radio. Accepts 146.52M, 7.1M, 100k, 9.4G.")
                 .emit(g -> g.line("radio.setFrequency(" + g.in(1) + ")"));
