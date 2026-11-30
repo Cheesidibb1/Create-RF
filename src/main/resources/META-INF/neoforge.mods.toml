@@ -4,8 +4,9 @@ license = "MIT"
 
 [[mods]]
 modId = "createrf"
-version = "0.1.0"
+version = "2.0.0"
 displayName = "Create RF"
+logoFile = "logo.png"
 description = '''
 A physically-grounded radio mod. The full RF spectrum from ELF to EHF, modular antennas, one-block portable radios,
 walkie-talkies, a spectrum analyzer and a pulse radar. Propagation accounts for terrain diffraction, materials,
