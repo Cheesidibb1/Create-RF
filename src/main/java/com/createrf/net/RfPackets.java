@@ -150,11 +150,31 @@ public final class RfPackets {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** A diffraction path to draw: tx, optional edge, rx, the loss at the edge (dB) and the Fresnel radius in blocks. */
+    public record ShowPath(Vec3 tx, Vec3 rx, boolean hasEdge, Vec3 edge, float lossDb, float fresnelBlocks, double hz, float v, boolean openMap) implements CustomPacketPayload {
+        public static final Type<ShowPath> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CreateRF.MODID, "show_path"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ShowPath> CODEC = StreamCodec.of(
+                (buf, v) -> {
+                    buf.writeVec3(v.tx);
+                    buf.writeVec3(v.rx);
+                    buf.writeBoolean(v.hasEdge);
+                    buf.writeVec3(v.edge);
+                    buf.writeFloat(v.lossDb);
+                    buf.writeFloat(v.fresnelBlocks);
+                    buf.writeDouble(v.hz);
+                    buf.writeFloat(v.v);
+                    buf.writeBoolean(v.openMap);
+                },
+                buf -> new ShowPath(buf.readVec3(), buf.readVec3(), buf.readBoolean(), buf.readVec3(), buf.readFloat(), buf.readFloat(), buf.readDouble(), buf.readFloat(), buf.readBoolean()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar("1");
         r.playToClient(OpenScreen.TYPE, OpenScreen.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHooks.openRadio(p)));
         r.playToClient(OpenTuner.TYPE, OpenTuner.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHooks.openTuner(p)));
         r.playToClient(ShowBeams.TYPE, ShowBeams.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHooks.showBeams(p)));
+        r.playToClient(ShowPath.TYPE, ShowPath.CODEC, (p, ctx) -> ctx.enqueueWork(() -> ClientHooks.showPath(p)));
         r.playToServer(TunerTrim.TYPE, TunerTrim.CODEC, RfPackets::handleTrim);
         r.playToServer(UploadProgram.TYPE, UploadProgram.CODEC, (u, ctx) -> ctx.enqueueWork(() -> com.createrf.nodes.ProgramStore.put(u.name(), u.code())));
         r.playToServer(Update.TYPE, Update.CODEC, RfPackets::handleUpdate);

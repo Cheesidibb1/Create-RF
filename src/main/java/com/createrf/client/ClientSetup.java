@@ -43,7 +43,7 @@ public final class ClientSetup {
                 }
             }
         }));
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent e) -> BeamRenderer.render(e));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent e) -> { BeamRenderer.render(e); PathRenderer.render(e); });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             while (NODES.consumeClick()) {
