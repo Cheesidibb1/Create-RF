@@ -109,14 +109,34 @@ public final class Propagation {
         return r;
     }
 
+    /**
+     * The dominant knife edge on a path: where it sits, its Fresnel-Kirchhoff parameter v and the loss it causes.
+     * {@code pos} is the point on the straight tx-rx line closest to the obstruction (in world blocks).
+     */
+    public record Edge(Vec3 pos, double v, double lossDb, double fresnelRadiusM) {}
+
+    /** ITU-R P.526 knife-edge loss approximation for Fresnel-Kirchhoff parameter v, in dB (0 below v = -0.78). */
+    public static double knifeEdgeLossDb(double v) {
+        if (v <= -0.78) return 0;
+        double t = v - 0.1;
+        return Mth.clamp(6.9 + 20 * Math.log10(Math.sqrt(t * t + 1) + t), 0, 80);
+    }
+
     /** Bullington-style single knife-edge diffraction loss over the dominant terrain obstruction. */
     static double diffractionLossDb(RfWorld w, Level level, double hz, Vec3 a, Vec3 b, double dM, double mpb) {
+        Edge e = diffractionEdge(w, level, hz, a, b, dM, mpb);
+        return e == null ? 0 : e.lossDb();
+    }
+
+    /** Finds the dominant knife edge, or null if the first Fresnel-ish clearance is fine (v <= -0.78). */
+    public static Edge diffractionEdge(RfWorld w, Level level, double hz, Vec3 a, Vec3 b, double dM, double mpb) {
         double dBlocks = a.distanceTo(b);
-        if (dBlocks < 3) return 0;
+        if (dBlocks < 3) return null;
         double lam = Rf.wavelength(hz);
         int n = (int) Mth.clamp(Math.ceil(dBlocks), 3, 2048);
         boolean curve = WorldScale.curvature();
         double maxV = Double.NEGATIVE_INFINITY;
+        double bestS = 0.5;
         for (int i = 1; i < n; i++) {
             double s = i / (double) n;
             Vec3 p = a.add(b.subtract(a).scale(s));
@@ -150,11 +170,22 @@ public final class Propagation {
             }
             h += bulge;
             double v = h * Math.sqrt(2.0 * dM / (lam * d1 * d2));
-            if (v > maxV) maxV = v;
+            if (v > maxV) {
+                maxV = v;
+                bestS = s;
+            }
         }
-        if (maxV <= -0.78) return 0;
-        double loss = 6.9 + 20 * Math.log10(Math.sqrt((maxV - 0.1) * (maxV - 0.1) + 1) + maxV - 0.1);
-        return Mth.clamp(loss, 0, 80);
+        if (maxV <= -0.78) return null;
+        double d1 = bestS * dM, d2 = (1 - bestS) * dM;
+        return new Edge(a.add(b.subtract(a).scale(bestS)), maxV, knifeEdgeLossDb(maxV), Math.sqrt(lam * d1 * d2 / dM));
+    }
+
+    /** Public entry for visualisers: traces the dominant diffraction edge between two points, or null if clear. */
+    public static Edge traceEdge(Level level, double hz, Vec3 a, Vec3 b) {
+        double mpb = WorldScale.metersPerBlock();
+        double dM = Math.max(a.distanceTo(b) * mpb, 0.5);
+        RfWorld w = new RfWorld(level, hz, new AABB(a, b).inflate(3));
+        return diffractionEdge(w, level, hz, a, b, dM, mpb);
     }
 
     /** Gas + rain + cloud attenuation along the path in dB. */

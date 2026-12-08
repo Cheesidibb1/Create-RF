@@ -42,6 +42,9 @@ public class CreateRF {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new RfMaterials.Loader()));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> RfCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(com.createrf.chat.ProximityChat::onChat);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) com.createrf.item.RfGogglesItem.tick(sp);
+        });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> RfNetwork.clearAll());
         if (FMLEnvironment.dist == Dist.CLIENT) com.createrf.client.ClientSetup.init(modBus);
     }

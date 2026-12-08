@@ -87,6 +87,11 @@ public final class ModRegistry {
     public static final DeferredItem<SpectrumAnalyzerItem> ANALYZER = ITEMS.register("spectrum_analyzer",
             () -> new SpectrumAnalyzerItem(new Item.Properties().stacksTo(1)));
 
+    public static final DeferredItem<com.createrf.item.RfGogglesItem> GOGGLES = ITEMS.register("rf_goggles",
+            () -> new com.createrf.item.RfGogglesItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.createrf.item.PathMapItem> PATH_MAP = ITEMS.register("path_map",
+            () -> new com.createrf.item.PathMapItem(new Item.Properties().stacksTo(1)));
+
     // ---- block entities ----
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RadioBlockEntity>> RADIO_BE = BLOCK_ENTITIES.register("radio",
             () -> BlockEntityType.Builder.of(RadioBlockEntity::new, RADIO.get()).build(null));
@@ -104,6 +109,8 @@ public final class ModRegistry {
                         w.set(ENERGY.get(), WalkieTalkieItem.CAPACITY);
                         out.accept(w);
                         out.accept(ANALYZER.get());
+                        out.accept(GOGGLES.get());
+                        out.accept(PATH_MAP.get());
                         out.accept(PROGRAMMER.get());
                         out.accept(TUNER_ITEM.get());
                         out.accept(COAX_ITEM.get());

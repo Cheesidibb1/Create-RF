@@ -21,6 +21,11 @@ public final class ClientHooks {
         BeamRenderer.show(p.beams());
     }
 
+    public static void showPath(RfPackets.ShowPath p) {
+        PathRenderer.show(p);
+        if (p.openMap()) Minecraft.getInstance().setScreen(new PathMapScreen(p));
+    }
+
     public static void openRadio(RfPackets.OpenScreen p) {
         Minecraft.getInstance().setScreen(new RadioScreen(p));
     }
