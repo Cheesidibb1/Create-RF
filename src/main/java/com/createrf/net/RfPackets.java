@@ -37,13 +37,23 @@ public final class RfPackets {
                 ByteBufCodecs.VAR_INT, Target::kind, BlockPos.STREAM_CODEC, Target::pos, Target::new);
     }
 
-    public record OpenScreen(Target target, RadioSettings settings, int energy, int capacity, int maxPower, String info)
+    public record OpenScreen(Target target, RadioSettings settings, int energy, int capacity, int maxPower,
+                            double minHz, double maxHz, String info)
             implements CustomPacketPayload {
         public static final Type<OpenScreen> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CreateRF.MODID, "open_screen"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, OpenScreen> CODEC = StreamCodec.composite(
-                Target.CODEC, OpenScreen::target, RadioSettings.STREAM_CODEC, OpenScreen::settings,
-                ByteBufCodecs.VAR_INT, OpenScreen::energy, ByteBufCodecs.VAR_INT, OpenScreen::capacity,
-                ByteBufCodecs.VAR_INT, OpenScreen::maxPower, ByteBufCodecs.STRING_UTF8, OpenScreen::info, OpenScreen::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenScreen> CODEC = StreamCodec.of(
+                (buf, v) -> {
+                    Target.CODEC.encode(buf, v.target);
+                    RadioSettings.STREAM_CODEC.encode(buf, v.settings);
+                    buf.writeVarInt(v.energy);
+                    buf.writeVarInt(v.capacity);
+                    buf.writeVarInt(v.maxPower);
+                    buf.writeDouble(v.minHz);
+                    buf.writeDouble(v.maxHz);
+                    ByteBufCodecs.STRING_UTF8.encode(buf, v.info);
+                },
+                buf -> new OpenScreen(Target.CODEC.decode(buf), RadioSettings.STREAM_CODEC.decode(buf), buf.readVarInt(),
+                        buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), ByteBufCodecs.STRING_UTF8.decode(buf)));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -174,7 +184,7 @@ public final class RfPackets {
         if (!(stack.getItem() instanceof WalkieTalkieItem)) return null;
         return new Handle() {
             @Override public void apply(RadioSettings s) {
-                stack.set(com.createrf.registry.ModRegistry.RADIO_SETTINGS.get(), s.sanitized(Config.WALKIE_MAX_WATTS.get()));
+                stack.set(com.createrf.registry.ModRegistry.RADIO_SETTINGS.get(), s.sanitized(Config.WALKIE_MAX_WATTS.get(), WalkieTalkieItem.minHz(), WalkieTalkieItem.maxHz()));
             }
             @Override public void transmit(String text) { WalkieTalkieItem.transmit(p, stack, text); }
         };
@@ -244,12 +254,13 @@ public final class RfPackets {
         String info = String.join("\n", AntennaAssembly.scan(be.getLevel(), be.getBlockPos()).summary);
         if (info.isEmpty()) info = "Built-in 0.5 m whip antenna";
         PacketDistributor.sendToPlayer(p, new OpenScreen(new Target(0, be.getBlockPos()), be.settings(), be.energy(),
-                RadioBlockEntity.CAPACITY, Config.RADIO_MAX_WATTS.get(), info));
+                RadioBlockEntity.CAPACITY, Config.RADIO_MAX_WATTS.get(),
+                com.createrf.rf.Band.MIN_HZ, com.createrf.rf.Band.MAX_HZ, info));
     }
 
     public static void openForHand(ServerPlayer p, InteractionHand hand, ItemStack stack) {
         PacketDistributor.sendToPlayer(p, new OpenScreen(new Target(hand == InteractionHand.MAIN_HAND ? 1 : 2, BlockPos.ZERO),
                 WalkieTalkieItem.settings(stack), WalkieTalkieItem.energy(stack), WalkieTalkieItem.CAPACITY,
-                Config.WALKIE_MAX_WATTS.get(), "Built-in 0.5 m whip antenna"));
+                Config.WALKIE_MAX_WATTS.get(), WalkieTalkieItem.minHz(), WalkieTalkieItem.maxHz(), "Built-in 0.5 m whip antenna"));
     }
 }

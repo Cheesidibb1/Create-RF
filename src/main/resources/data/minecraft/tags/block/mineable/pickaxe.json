@@ -14,6 +14,7 @@
     "createrf:antenna_patch",
     "createrf:antenna_array",
     "createrf:antenna_horn",
+    "createrf:antenna_ground_dipole",
     {
       "id": "createrf:alternator",
       "required": false

@@ -14,6 +14,7 @@
   "block.createrf.antenna_patch": "Patch Panel",
   "block.createrf.antenna_array": "Phased Array Panel",
   "block.createrf.antenna_horn": "Surveillance Horn",
+  "block.createrf.antenna_ground_dipole": "Ground Dipole Electrode",
   "item.createrf.walkie_talkie": "Walkie-Talkie",
   "item.createrf.node_programmer": "Node Programmer",
   "screen.createrf.nodes": "Node Programmer",
@@ -102,5 +103,12 @@
   "createrf.ponder.diy_radar.text_5": "Echoes come from real surfaces: terrain, entities, ships and contraptions, plus rain and cloud. Small targets disappear at long wavelengths, and rain hides weak ones.",
   "createrf.ponder.diy_radar.text_6": "Each pulse costs power and the radio needs four ticks between pulses, so sweep in steps of about one beamwidth.",
   "createrf.ponder.tag.radio_frequency": "Radio Frequency",
-  "createrf.ponder.tag.radio_frequency.description": "Radios, antennas and instruments that simulate real radio propagation"
+  "createrf.ponder.tag.radio_frequency.description": "Radios, antennas and instruments that simulate real radio propagation",
+  "createrf.ponder.ground_dipole.header": "Ground Dipole for ELF and VLF",
+  "createrf.ponder.ground_dipole.text_1": "Below about 100 kHz a wavelength is kilometres long, so no mast fits in the world. ELF, SLF, ULF and VLF need a ground dipole instead.",
+  "createrf.ponder.ground_dipole.text_2": "Each Ground Dipole Electrode stands for a pair of electrodes buried in the earth and a long cable between them. Current driven through the ground radiates as a very low frequency wave.",
+  "createrf.ponder.ground_dipole.text_3": "Right-click to set the electrode spacing, from 20 m up to about 800 km. Sneak and right-click to go back. Gain grows with the length of the line.",
+  "createrf.ponder.ground_dipole.text_4": "Electrodes that touch add their lengths. Even so the antenna is electrically tiny: about minus 40 dBi at 1 km, approaching 0 dBi near 100 km. Expect weak signals and use plenty of power.",
+  "createrf.ponder.ground_dipole.text_5": "It works up to about 30 kHz and gets worse above that. The signal rides the earth-ionosphere waveguide, so it carries around the world and through rock and seawater, but only a few bits a second.",
+  "createrf.ponder.ground_dipole.text_6": "Walkie-talkies cannot tune this low. Use a base radio on an ELF to VLF frequency, in CW or data mode."
 }

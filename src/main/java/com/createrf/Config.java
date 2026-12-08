@@ -26,6 +26,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue MAX_RECEIVERS;
     public static final ModConfigSpec.IntValue WALKIE_MAX_WATTS;
     public static final ModConfigSpec.IntValue RADIO_MAX_WATTS;
+    public static final ModConfigSpec.DoubleValue WALKIE_MIN_MHZ;
+    public static final ModConfigSpec.DoubleValue WALKIE_MAX_MHZ;
     public static final ModConfigSpec.IntValue RADAR_MAX_RANGE_BLOCKS;
 
     public static final ModConfigSpec.BooleanValue CHAT_PROXIMITY;
@@ -75,6 +77,10 @@ public final class Config {
         b.push("devices");
         REQUIRE_ENERGY = b.comment("Radios and radars consume FE.").define("requireEnergy", true);
         WALKIE_MAX_WATTS = b.defineInRange("walkieMaxWatts", 5, 1, 100);
+        WALKIE_MIN_MHZ = b.comment("Lowest frequency (MHz) a walkie-talkie can tune. A handheld has no room for the antenna or coil needed below this.")
+                .defineInRange("walkieMinMHz", 26.0, 0.000003, 300000.0);
+        WALKIE_MAX_MHZ = b.comment("Highest frequency (MHz) a walkie-talkie can tune. Must be above walkieMinMHz.")
+                .defineInRange("walkieMaxMHz", 1000.0, 0.000003, 300000.0);
         RADIO_MAX_WATTS = b.defineInRange("radioMaxWatts", 1000, 1, 100000);
         RADAR_MAX_RANGE_BLOCKS = b.defineInRange("radarMaxRangeBlocks", 1024, 32, 8192);
         b.pop();

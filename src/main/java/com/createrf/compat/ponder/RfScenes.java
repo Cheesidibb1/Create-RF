@@ -318,4 +318,36 @@ public final class RfScenes {
         scene.idle(100);
         scene.markAsFinished();
     }
+
+    public static void groundDipole(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("ground_dipole", "Ground Dipole for ELF and VLF");
+        scene.configureBasePlate(0, 0, 9);
+        scene.showBasePlate();
+        scene.idle(5);
+        show(scene, util, 4, 1, 4);
+        scene.idle(10);
+        scene.overlay().showText(90).text("Below about 100 kHz a wavelength is kilometres long, so no mast fits in the world. ELF, SLF, ULF and VLF need a ground dipole instead.").pointAt(util.vector().topOf(4, 1, 4)).placeNearTarget();
+        scene.idle(100);
+        scene.addKeyframe();
+        scene.world().showSection(util.select().position(3, 1, 4), Direction.EAST);
+        scene.world().showSection(util.select().position(2, 1, 4), Direction.EAST);
+        scene.idle(20);
+        scene.overlay().showText(100).text("Each Ground Dipole Electrode stands for a pair of electrodes buried in the earth and a long cable between them. Current driven through the ground radiates as a very low frequency wave.").pointAt(util.vector().topOf(2, 1, 4)).placeNearTarget();
+        scene.idle(110);
+        scene.addKeyframe();
+        scene.overlay().showControls(util.vector().topOf(2, 1, 4), Pointing.DOWN, 50).rightClick();
+        scene.idle(10);
+        scene.overlay().showText(100).text("Right-click to set the electrode spacing, from 20 m up to about 800 km. Sneak and right-click to go back. Gain grows with the length of the line.").pointAt(util.vector().topOf(2, 1, 4)).placeNearTarget();
+        scene.idle(110);
+        scene.addKeyframe();
+        scene.world().showSection(util.select().position(1, 1, 4), Direction.EAST);
+        scene.idle(20);
+        scene.overlay().showText(100).text("Electrodes that touch add their lengths. Even so the antenna is electrically tiny: about minus 40 dBi at 1 km, approaching 0 dBi near 100 km. Expect weak signals and use plenty of power.").colored(PonderPalette.RED).pointAt(util.vector().topOf(1, 1, 4)).placeNearTarget();
+        scene.idle(110);
+        scene.overlay().showText(100).text("It works up to about 30 kHz and gets worse above that. The signal rides the earth-ionosphere waveguide, so it carries around the world and through rock and seawater, but only a few bits a second.").colored(PonderPalette.BLUE).pointAt(util.vector().topOf(4, 1, 4)).placeNearTarget();
+        scene.idle(110);
+        scene.overlay().showText(90).text("Walkie-talkies cannot tune this low. Use a base radio on an ELF to VLF frequency, in CW or data mode.").colored(PonderPalette.GREEN).pointAt(util.vector().topOf(4, 1, 4)).placeNearTarget();
+        scene.idle(100);
+        scene.markAsFinished();
+    }
 }

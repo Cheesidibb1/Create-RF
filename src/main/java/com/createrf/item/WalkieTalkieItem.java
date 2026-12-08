@@ -30,8 +30,20 @@ public class WalkieTalkieItem extends Item {
         super(props);
     }
 
+    /** Lowest tunable frequency in Hz (from config). */
+    public static double minHz() {
+        return Config.WALKIE_MIN_MHZ.get() * 1e6;
+    }
+
+    /** Highest tunable frequency in Hz (from config). */
+    public static double maxHz() {
+        return Config.WALKIE_MAX_MHZ.get() * 1e6;
+    }
+
+    /** Settings of a walkie-talkie, always inside its tuning range even if the stack was saved under a wider config. */
     public static RadioSettings settings(ItemStack s) {
-        return s.getOrDefault(ModRegistry.RADIO_SETTINGS.get(), RadioSettings.DEFAULT);
+        RadioSettings raw = s.getOrDefault(ModRegistry.RADIO_SETTINGS.get(), RadioSettings.DEFAULT);
+        return raw.sanitized(Config.WALKIE_MAX_WATTS.get(), minHz(), maxHz());
     }
 
     public static int energy(ItemStack s) {
@@ -57,7 +69,7 @@ public class WalkieTalkieItem extends Item {
     }
 
     public static void transmit(ServerPlayer p, ItemStack stack, String text) {
-        RadioSettings s = settings(stack).sanitized(Config.WALKIE_MAX_WATTS.get());
+        RadioSettings s = settings(stack);
         int cost = s.powerW() * 20;
         if (Config.REQUIRE_ENERGY.get()) {
             int e = energy(stack);
@@ -79,6 +91,7 @@ public class WalkieTalkieItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         RadioSettings s = settings(stack);
         tip.add(Component.literal(Rf.formatHz(s.hz()) + "  " + s.mode().label + "  " + Band.of(s.hz()).label).withStyle(net.minecraft.ChatFormatting.AQUA));
+        tip.add(Component.literal("Tunes " + Rf.formatHz(minHz()) + " - " + Rf.formatHz(maxHz())).withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
         tip.add(Component.literal(s.powerW() + " W  |  " + (s.listening() ? "receiving" : "muted")).withStyle(net.minecraft.ChatFormatting.GRAY));
         tip.add(Component.literal("Battery " + energy(stack) + " / " + CAPACITY + " FE").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         tip.add(Component.translatable("tooltip.createrf.walkie").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));

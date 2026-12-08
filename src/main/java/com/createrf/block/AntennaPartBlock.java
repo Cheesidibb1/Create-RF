@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * together by {@code AntennaAssembly}.
  */
 public class AntennaPartBlock extends Block {
-    public enum Part { TUNER, COAX, MAST, COIL, RADIAL, ELEMENT, DISH, HELIX, DISCONE, LOOP, PATCH, ARRAY, HORN }
+    public enum Part { TUNER, COAX, MAST, COIL, RADIAL, ELEMENT, DISH, HELIX, DISCONE, LOOP, PATCH, ARRAY, HORN, GROUND_DIPOLE }
 
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     /** Element length selector: length = (size + 2) * 0.125 m. */
@@ -36,7 +36,7 @@ public class AntennaPartBlock extends Block {
     public AntennaPartBlock(Part part, Properties props) {
         super(props);
         this.part = part;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SIZE, part == Part.ELEMENT ? 6 : part == Part.LOOP ? 10 : part == Part.PATCH ? 12 : part == Part.HELIX ? 14 : part == Part.ARRAY ? 10 : 0));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SIZE, part == Part.ELEMENT ? 6 : part == Part.LOOP ? 10 : part == Part.PATCH ? 12 : part == Part.HELIX ? 14 : part == Part.ARRAY ? 10 : part == Part.GROUND_DIPOLE ? 8 : 0));
     }
 
     @Override
@@ -84,6 +84,11 @@ public class AntennaPartBlock extends Block {
         return 299_792_458.0 / (2 * (s.getValue(SIZE) + 1) * 0.01 * Math.sqrt(2.2));
     }
 
+    /** Ground dipole electrode spacing: 20 m * 1.4^size, so sizes 0-31 span about 20 m to 800 km of buried line. */
+    public static double groundDipoleLengthM(BlockState s) {
+        return 20.0 * Math.pow(1.4, s.getValue(SIZE));
+    }
+
     /** Array resonance: 1.9 GHz stepped up by 10% per size, so sizes 0-31 cover roughly 2 to 37 GHz. */
     public static double arrayResonanceHz(BlockState s) {
         return 1.9e9 * Math.pow(1.1, s.getValue(SIZE));
@@ -96,6 +101,7 @@ public class AntennaPartBlock extends Block {
             case HELIX -> String.format(java.util.Locale.ROOT, "Helix circumference %.3f m, resonant %s", helixCircumferenceM(s),
                     com.createrf.rf.Rf.formatHz(299_792_458.0 / helixCircumferenceM(s)));
             case ARRAY -> "Array tuned to " + com.createrf.rf.Rf.formatHz(arrayResonanceHz(s));
+            case GROUND_DIPOLE -> "Electrode spacing " + com.createrf.rf.Rf.formatDistance(groundDipoleLengthM(s));
             case PATCH -> "Patch resonant " + com.createrf.rf.Rf.formatHz(patchResonanceHz(s));
             default -> "";
         };
@@ -103,7 +109,7 @@ public class AntennaPartBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (part == Part.ELEMENT || part == Part.LOOP || part == Part.PATCH || part == Part.ARRAY || part == Part.HELIX) {
+        if (part == Part.ELEMENT || part == Part.LOOP || part == Part.PATCH || part == Part.ARRAY || part == Part.HELIX || part == Part.GROUND_DIPOLE) {
             int size = state.getValue(SIZE);
             size = Math.floorMod(size + (player.isShiftKeyDown() ? -1 : 1), 32);
             BlockState ns = state.setValue(SIZE, size);
@@ -156,6 +162,7 @@ public class AntennaPartBlock extends Block {
                         : net.minecraft.world.phys.shapes.Shapes.or(BOOM_Z, ROD_X);
             }
             case DISCONE -> Block.box(2, 0, 2, 14, 16, 14);
+            case GROUND_DIPOLE -> Block.box(1, 0, 1, 15, 6, 15);
             case HELIX -> Block.box(3, 0, 3, 13, 16, 13);
             case LOOP -> loopShape(state.getValue(FACING).getAxis());
             case PATCH, ARRAY, HORN -> switch (state.getValue(FACING)) {

@@ -78,6 +78,8 @@ public final class AntennaAssembly {
         Map<Direction, Double> arrayF = new EnumMap<>(Direction.class);
         Map<Direction, Integer> horns = new EnumMap<>(Direction.class);
         int discones = 0;
+        double groundLenM = 0;
+        int groundDipoles = 0;
         Vec3 sum = Vec3.ZERO;
         for (BlockPos p : parts) {
             BlockState s = level.getBlockState(p);
@@ -101,6 +103,10 @@ public final class AntennaAssembly {
                 }
                 case HORN -> horns.merge(s.getValue(AntennaPartBlock.FACING), 1, Integer::sum);
                 case DISCONE -> discones++;
+                case GROUND_DIPOLE -> {
+                    groundDipoles++;
+                    groundLenM += AntennaPartBlock.groundDipoleLengthM(s);
+                }
                 default -> { }
             }
         }
@@ -168,6 +174,15 @@ public final class AntennaAssembly {
             spec.radiators.add(new AntennaSpec.Radiator(AntennaSpec.Kind.DISCONE, f0, 1, 2.0, 1.0, null, 0, 0, discones, 1, 0));
             spec.summary.add(String.format(Locale.ROOT, "Discone %d m tall: usable %s to %s (10:1), about 2 dBi omnidirectional",
                     discones, Rf.formatHz(f0), Rf.formatHz(f0 * 10)));
+        }
+        if (groundDipoles > 0) {
+            // electrodes in series along the same buried line: the lengths add; resonance is irrelevant (it is a wire in the ground)
+            double lim = 30e3 * trimK;
+            AntennaSpec.Radiator r = new AntennaSpec.Radiator(AntennaSpec.Kind.GROUND_DIPOLE, lim, 1, 0, 3.0, null, 0, 0,
+                    groundLenM, groundDipoles, 0);
+            spec.radiators.add(r);
+            spec.summary.add(String.format(Locale.ROOT, "Ground dipole, %d electrode pair(s), %s of buried line: gain %.1f dBi at 100 Hz, efficient up to about %s; the only practical antenna for ELF to VLF",
+                    groundDipoles, Rf.formatDistance(groundLenM), r.gainDbi(new Vec3(1, 0, 0), 100) , Rf.formatHz(lim)));
         }
         for (Map.Entry<Direction, List<BlockState>> e : loops.entrySet()) {
             double f0 = 0;

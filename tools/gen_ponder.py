@@ -141,6 +141,15 @@ b[(4, 1, 5)] = rf("antenna_loop", facing="north", size=10)
 b[(5, 1, 4)] = rf("antenna_patch", facing="north", size=12)
 write("more_antennas", (11, 4, 11), b)
 
+# ---------------------------------------------------------------- 6c. ground_dipole (a row of electrodes beside a radio)
+b = {}
+plate(9, b, "minecraft:grass_block")
+b[(4, 1, 4)] = radio("south")
+b[(3, 1, 4)] = rf("antenna_coax", facing="north", size=0, east="true", west="true", north="false", south="false", up="false", down="false")
+b[(2, 1, 4)] = rf("antenna_ground_dipole", facing="north", size=8)
+b[(1, 1, 4)] = rf("antenna_ground_dipole", facing="north", size=8)
+write("ground_dipole", (9, 3, 9), b)
+
 # ---------------------------------------------------------------- 7. link (two stations, wall with window, metal reflector)
 b = {}
 plate(13, b)

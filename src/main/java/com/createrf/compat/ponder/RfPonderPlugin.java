@@ -41,6 +41,7 @@ public class RfPonderPlugin implements PonderPlugin {
                 .addStoryBoard("diy_radar", RfScenes::diyRadar, TAG);
         helper.forComponents(id("antenna_helix"), id("antenna_discone"), id("antenna_loop"), id("antenna_patch"), id("antenna_array"), id("antenna_horn"))
                 .addStoryBoard("more_antennas", RfScenes::moreAntennas, TAG);
+        helper.forComponents(id("antenna_ground_dipole")).addStoryBoard("ground_dipole", RfScenes::groundDipole, TAG);
         helper.forComponents(id("node_programmer")).addStoryBoard("diy_radar", RfScenes::nodeEditor, TAG);
         helper.forComponents(id("walkie_talkie")).addStoryBoard("station", RfScenes::walkie, TAG);
         helper.forComponents(id("spectrum_analyzer")).addStoryBoard("station", RfScenes::analyzer, TAG);
@@ -58,6 +59,6 @@ public class RfPonderPlugin implements PonderPlugin {
                 .add(id("radio")).add(id("walkie_talkie")).add(id("spectrum_analyzer")).add(id("antenna_tuner"))
                 .add(id("antenna_coax")).add(id("antenna_mast")).add(id("antenna_coil")).add(id("antenna_radial"))
                 .add(id("antenna_element")).add(id("antenna_dish"))
-                .add(id("node_programmer")).add(id("antenna_helix")).add(id("antenna_discone")).add(id("antenna_loop")).add(id("antenna_patch")).add(id("antenna_array")).add(id("antenna_horn"));
+                .add(id("node_programmer")).add(id("antenna_helix")).add(id("antenna_discone")).add(id("antenna_loop")).add(id("antenna_patch")).add(id("antenna_array")).add(id("antenna_horn")).add(id("antenna_ground_dipole"));
     }
 }

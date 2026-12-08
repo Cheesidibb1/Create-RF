@@ -61,6 +61,7 @@ public final class ModRegistry {
     public static final DeferredBlock<AntennaPartBlock> PATCH = BLOCKS.register("antenna_patch", () -> new AntennaPartBlock(Part.PATCH, metal()));
     public static final DeferredBlock<AntennaPartBlock> ARRAY = BLOCKS.register("antenna_array", () -> new AntennaPartBlock(Part.ARRAY, metal()));
     public static final DeferredBlock<AntennaPartBlock> HORN = BLOCKS.register("antenna_horn", () -> new AntennaPartBlock(Part.HORN, metal()));
+    public static final DeferredBlock<AntennaPartBlock> GROUND_DIPOLE = BLOCKS.register("antenna_ground_dipole", () -> new AntennaPartBlock(Part.GROUND_DIPOLE, metal()));
     public static final DeferredBlock<AntennaPartBlock> DISH = BLOCKS.register("antenna_dish", () -> new AntennaPartBlock(Part.DISH, metal()));
 
     // ---- items ----
@@ -77,6 +78,7 @@ public final class ModRegistry {
     public static final DeferredItem<BlockItem> LOOP_ITEM = ITEMS.registerSimpleBlockItem("antenna_loop", LOOP);
     public static final DeferredItem<BlockItem> ARRAY_ITEM = ITEMS.registerSimpleBlockItem("antenna_array", ARRAY);
     public static final DeferredItem<BlockItem> HORN_ITEM = ITEMS.registerSimpleBlockItem("antenna_horn", HORN);
+    public static final DeferredItem<BlockItem> GROUND_DIPOLE_ITEM = ITEMS.registerSimpleBlockItem("antenna_ground_dipole", GROUND_DIPOLE);
     public static final DeferredItem<BlockItem> PATCH_ITEM = ITEMS.registerSimpleBlockItem("antenna_patch", PATCH);
     public static final DeferredItem<WalkieTalkieItem> WALKIE = ITEMS.register("walkie_talkie",
             () -> new WalkieTalkieItem(new Item.Properties().stacksTo(1)));
@@ -116,6 +118,7 @@ public final class ModRegistry {
                         out.accept(PATCH_ITEM.get());
                         out.accept(ARRAY_ITEM.get());
                         out.accept(HORN_ITEM.get());
+                        out.accept(GROUND_DIPOLE_ITEM.get());
                         if (net.neoforged.fml.ModList.get().isLoaded("create")) out.accept(CreateRegistry.ALTERNATOR_ITEM.get());
                     }).build());
 

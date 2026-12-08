@@ -41,7 +41,14 @@ public record RadioSettings(double hz, Mode mode, int powerW, boolean listening,
 
     /** Clamp everything into legal territory; this is applied to every value that arrives from a client. */
     public RadioSettings sanitized(int maxPowerW) {
-        double f = Double.isNaN(hz) ? DEFAULT.hz : Math.max(Band.MIN_HZ, Math.min(Band.MAX_HZ, hz));
+        return sanitized(maxPowerW, Band.MIN_HZ, Band.MAX_HZ);
+    }
+
+    /** As {@link #sanitized(int)}, additionally limiting the carrier to the tuning range of the device. */
+    public RadioSettings sanitized(int maxPowerW, double minHz, double maxHz) {
+        double lo = Math.max(Band.MIN_HZ, Math.min(minHz, maxHz));
+        double hi = Math.min(Band.MAX_HZ, Math.max(minHz, maxHz));
+        double f = Double.isNaN(hz) ? Math.max(lo, Math.min(hi, DEFAULT.hz)) : Math.max(lo, Math.min(hi, hz));
         Mode m = mode.fitsOn(f) ? mode : fallbackMode(f);
         int p = Math.max(1, Math.min(maxPowerW, powerW));
         String cs = callsign.length() > 16 ? callsign.substring(0, 16) : callsign;

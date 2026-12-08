@@ -82,6 +82,7 @@ public class RadioScreen extends Screen {
     private void applyFreq() {
         double hz = Rf.parseHz(freq.getValue().replace("Hz", ""));
         if (!Double.isNaN(hz) && Band.inSpectrum(hz)) {
+            hz = Math.max(data.minHz(), Math.min(data.maxHz(), hz));
             s = s.withHz(hz);
             if (!s.mode().fitsOn(hz)) {
                 Mode m = Mode.CW;
@@ -96,7 +97,7 @@ public class RadioScreen extends Screen {
     private void nudge(int dir) {
         applyFreq();
         double step = Math.max(1.0, s.mode().bandwidthHz * (hasShiftDown() ? 10 : 1));
-        s = s.withHz(Math.max(Band.MIN_HZ, Math.min(Band.MAX_HZ, s.hz() + dir * step)));
+        s = s.withHz(Math.max(data.minHz(), Math.min(data.maxHz(), s.hz() + dir * step)));
         freq.setValue(Rf.formatHz(s.hz()));
         refresh();
     }

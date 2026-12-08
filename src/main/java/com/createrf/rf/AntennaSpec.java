@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
  * for the requested direction and frequency wins - like a feedpoint with a diplexer.
  */
 public final class AntennaSpec {
-    public enum Kind { WHIP, MONOPOLE, YAGI, DISH, HELIX, DISCONE, LOOP, PATCH, ARRAY, HORN }
+    public enum Kind { WHIP, MONOPOLE, YAGI, DISH, HELIX, DISCONE, LOOP, PATCH, ARRAY, HORN, GROUND_DIPOLE }
 
     public record Radiator(Kind kind, double f0Hz, double bwFrac, double peakDbi, double lossDb, Vec3 boresight,
                            double dishDiameterM, double fbrDb, double lengthM, int elements, int radials) {
@@ -27,6 +27,12 @@ public final class AntennaSpec {
                 case DISH:
                 case HORN:
                     return 0;
+                case GROUND_DIPOLE: {
+                    // buried electrodes inject current into the earth: efficient only well below ~30 kHz, and the
+                    // conduction-current coupling collapses as the skin depth shrinks at higher frequencies
+                    if (hz <= f0Hz) return 0;
+                    return Math.min(60.0, 30 * Math.log10(hz / f0Hz));
+                }
                 case WHIP: {
                     // electrically short monopole: efficiency falls as (f/f0)^2 below its quarter-wave frequency
                     if (hz >= f0Hz) return 0;
@@ -68,6 +74,12 @@ public final class AntennaSpec {
                     double lam = Rf.wavelength(hz);
                     double g = 0.7 * 4 * Math.PI * (0.8 * elements) / (lam * lam);
                     return Rf.toDb(Math.max(1.0, Math.min(g, 1e7)));
+                }
+                case GROUND_DIPOLE: {
+                    // electrically tiny: radiation resistance ~ (L/lambda)^2, so gain tracks 20 log10(L). Referenced to
+                    // -42 dBi for a 1 km electrode spacing; a 100 km line gets close to 0 dBi.
+                    double g = -42.0 + 20 * Math.log10(Math.max(lengthM, 1.0) / 1000.0);
+                    return Math.min(g, 2.0);
                 }
                 case PATCH:
                     return peakDbi + 3.0 * (Math.log(Math.max(elements, 1)) / Math.log(2));
