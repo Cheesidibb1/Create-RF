@@ -219,6 +219,12 @@ class AntennaSpecTest {
     }
 
     @Test
+    void groundDipoleGainRisesTwentyDbPerDecadeOfFrequency() {
+        assertEquals(20.0, groundDipole(1_000).peakAt(1_000) - groundDipole(1_000).peakAt(100), 1e-9);
+        assertEquals(-22.0, groundDipole(1_000).peakAt(1_000), 1e-9);
+    }
+
+    @Test
     void groundDipoleGainIsClampedAtBothEnds() {
         assertEquals(2.0, groundDipole(1e6).peakAt(100), 1e-9, "very long lines are capped at 2 dBi");
         assertEquals(groundDipole(1.0).peakAt(100), groundDipole(0.0).peakAt(100), 1e-9, "length is floored at 1 m");

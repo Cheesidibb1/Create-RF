@@ -337,7 +337,7 @@ public final class RfScenes {
         scene.addKeyframe();
         scene.overlay().showControls(util.vector().topOf(2, 1, 4), Pointing.DOWN, 50).rightClick();
         scene.idle(10);
-        scene.overlay().showText(100).text("Right-click to set the electrode spacing, from 20 m up to about 800 km. Sneak and right-click to go back. Gain grows with the length of the line.").pointAt(util.vector().topOf(2, 1, 4)).placeNearTarget();
+        scene.overlay().showText(100).text("Right-click to set the electrode spacing, from 20 m up to about 800 km. Sneak and right-click to go back. Gain grows with the length of the line and with frequency.").pointAt(util.vector().topOf(2, 1, 4)).placeNearTarget();
         scene.idle(110);
         scene.addKeyframe();
         scene.world().showSection(util.select().position(1, 1, 4), Direction.EAST);
