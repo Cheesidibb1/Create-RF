@@ -35,6 +35,11 @@ neoForge {
     mods {
         "${mod_id}" { sourceSet sourceSets.main }
     }
+    // Puts Minecraft classes (Vec3 etc.) on the test classpath for the JUnit tests under src/test.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
 }
 
 dependencies {
@@ -53,8 +58,18 @@ dependencies {
     // Dev-only: run the client with standalone Ponder (Create's Registrate is not on a public repo) to view scenes.
     runtimeOnly "net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}"
     runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
+
+    // JUnit tests for the pure physics code in com.createrf.rf.
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 configurations.configureEach { exclude group: 'dev.engine_room.flywheel' }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging { events 'failed'; exceptionFormat 'full' }
+}
