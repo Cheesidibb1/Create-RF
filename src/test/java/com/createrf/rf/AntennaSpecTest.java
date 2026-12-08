@@ -198,6 +198,63 @@ class AntennaSpecTest {
         assertTrue(AntennaSpec.solveElevationExponent(10) > AntennaSpec.solveElevationExponent(3));
     }
 
+    // ---- ground dipole (ELF to VLF) ---------------------------------------------------------------------------
+
+    private static Radiator groundDipole(double lengthM) {
+        // as built by AntennaAssembly: f0 is the ~30 kHz efficiency limit, 3 dB electrode loss, omnidirectional
+        return new Radiator(Kind.GROUND_DIPOLE, 30e3, 1, 0, 3.0, null, 0, 0, lengthM, 1, 0);
+    }
+
+    @Test
+    void groundDipoleGainIsReferencedToAOneKilometreLine() {
+        assertEquals(-42.0, groundDipole(1_000).peakAt(100), 1e-9);
+        assertEquals(-42.0 - 3.0, groundDipole(1_000).gainDbi(EAST, 100), 1e-9, "electrode loss is subtracted");
+        assertEquals(-2.0, groundDipole(100_000).peakAt(100), 1e-9, "a 100 km line gets close to 0 dBi");
+    }
+
+    @Test
+    void groundDipoleGainRisesTwentyDbPerDecadeOfLength() {
+        assertEquals(20.0, groundDipole(10_000).peakAt(76) - groundDipole(1_000).peakAt(76), 1e-9);
+        assertEquals(6.0206, groundDipole(2_000).peakAt(76) - groundDipole(1_000).peakAt(76), 1e-3);
+    }
+
+    @Test
+    void groundDipoleGainIsClampedAtBothEnds() {
+        assertEquals(2.0, groundDipole(1e6).peakAt(100), 1e-9, "very long lines are capped at 2 dBi");
+        assertEquals(groundDipole(1.0).peakAt(100), groundDipole(0.0).peakAt(100), 1e-9, "length is floored at 1 m");
+        assertEquals(-102.0, groundDipole(0.0).peakAt(100), 1e-9);
+    }
+
+    @Test
+    void groundDipoleIsFlatBelowItsLimitAndFallsOffAbove() {
+        Radiator g = groundDipole(10_000);
+        double atLimit = g.gainDbi(EAST, 30e3);
+        assertEquals(atLimit, g.gainDbi(EAST, 3), 1e-9, "no mismatch anywhere in ELF");
+        assertEquals(atLimit, g.gainDbi(EAST, 10e3), 1e-9);
+        // 30 dB per decade above the limit, capped at 60 dB
+        assertEquals(atLimit - 30, g.gainDbi(EAST, 300e3), 1e-9);
+        assertEquals(atLimit - 60, g.gainDbi(EAST, 3e6), 1e-9);
+        assertEquals(atLimit - 60, g.gainDbi(EAST, 146e6), 1e-9);
+    }
+
+    @Test
+    void groundDipoleIsOmnidirectionalInAzimuth() {
+        Radiator g = groundDipole(10_000);
+        double east = g.gainDbi(EAST, 100);
+        for (int deg = 0; deg < 360; deg += 45) assertEquals(east, g.gainDbi(atAngleFromEast(deg), 100), 1e-9);
+        assertEquals(360.0, g.beamwidthDeg(100));
+        assertTrue(g.gainDbi(UP, 100) < east);
+    }
+
+    @Test
+    void groundDipoleBeatsAWhipAtElf() {
+        AntennaSpec ground = new AntennaSpec();
+        ground.radiators.add(groundDipole(10_000));
+        AntennaSpec whip = AntennaSpec.whip(Vec3.ZERO);
+        assertTrue(ground.gainDbi(EAST, 76) > whip.gainDbi(EAST, 76) + 10);
+        assertTrue(whip.gainDbi(EAST, 146e6) > ground.gainDbi(EAST, 146e6));
+    }
+
     // ---- assemblies -------------------------------------------------------------------------------------------
 
     @Test
