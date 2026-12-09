@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * One block of a modular antenna. Parts connect to each other (and to a radio) by face adjacency and are analysed
  * together by {@code AntennaAssembly}.
  */
-public class AntennaPartBlock extends Block {
+public class AntennaPartBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
     public enum Part { TUNER, COAX, MAST, COIL, RADIAL, ELEMENT, DISH, HELIX, DISCONE, LOOP, PATCH, ARRAY, HORN, GROUND_DIPOLE }
 
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -84,11 +84,6 @@ public class AntennaPartBlock extends Block {
         return 299_792_458.0 / (2 * (s.getValue(SIZE) + 1) * 0.01 * Math.sqrt(2.2));
     }
 
-    /** Ground dipole electrode spacing: 20 m * 1.4^size, so sizes 0-31 span about 20 m to 800 km of buried line. */
-    public static double groundDipoleLengthM(BlockState s) {
-        return 20.0 * Math.pow(1.4, s.getValue(SIZE));
-    }
-
     /** Array resonance: 1.9 GHz stepped up by 10% per size, so sizes 0-31 cover roughly 2 to 37 GHz. */
     public static double arrayResonanceHz(BlockState s) {
         return 1.9e9 * Math.pow(1.1, s.getValue(SIZE));
@@ -101,7 +96,6 @@ public class AntennaPartBlock extends Block {
             case HELIX -> String.format(java.util.Locale.ROOT, "Helix circumference %.3f m, resonant %s", helixCircumferenceM(s),
                     com.createrf.rf.Rf.formatHz(299_792_458.0 / helixCircumferenceM(s)));
             case ARRAY -> "Array tuned to " + com.createrf.rf.Rf.formatHz(arrayResonanceHz(s));
-            case GROUND_DIPOLE -> "Electrode spacing " + com.createrf.rf.Rf.formatDistance(groundDipoleLengthM(s));
             case PATCH -> "Patch resonant " + com.createrf.rf.Rf.formatHz(patchResonanceHz(s));
             default -> "";
         };
@@ -109,13 +103,21 @@ public class AntennaPartBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (part == Part.ELEMENT || part == Part.LOOP || part == Part.PATCH || part == Part.ARRAY || part == Part.HELIX || part == Part.GROUND_DIPOLE) {
+        if (part == Part.ELEMENT || part == Part.LOOP || part == Part.PATCH || part == Part.ARRAY || part == Part.HELIX) {
             int size = state.getValue(SIZE);
             size = Math.floorMod(size + (player.isShiftKeyDown() ? -1 : 1), 32);
             BlockState ns = state.setValue(SIZE, size);
             if (!level.isClientSide) {
                 level.setBlock(pos, ns, 3);
                 player.displayClientMessage(Component.literal(describeSize(ns)), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (part == Part.GROUND_DIPOLE) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof GroundElectrodeBlockEntity e) {
+                player.displayClientMessage(e.partner() == null
+                        ? Component.translatable("message.createrf.electrode_unlinked")
+                        : Component.translatable("message.createrf.electrode_linked", com.createrf.rf.Rf.formatDistance(e.lengthM())), true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -126,6 +128,19 @@ public class AntennaPartBlock extends Block {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return InteractionResult.PASS;
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return part == Part.GROUND_DIPOLE ? new GroundElectrodeBlockEntity(pos, state) : null;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        if (part == Part.GROUND_DIPOLE && !level.isClientSide && !state.is(newState.getBlock())) {
+            GroundElectrodeBlockEntity.unlink(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, moving);
     }
 
     // ---- shapes -----------------------------------------------------------------------------------------------

@@ -80,6 +80,8 @@ public final class ModRegistry {
     public static final DeferredItem<BlockItem> HORN_ITEM = ITEMS.registerSimpleBlockItem("antenna_horn", HORN);
     public static final DeferredItem<BlockItem> GROUND_DIPOLE_ITEM = ITEMS.registerSimpleBlockItem("antenna_ground_dipole", GROUND_DIPOLE);
     public static final DeferredItem<BlockItem> PATCH_ITEM = ITEMS.registerSimpleBlockItem("antenna_patch", PATCH);
+    public static final DeferredItem<com.createrf.item.GroundWireItem> GROUND_WIRE = ITEMS.register("ground_wire",
+            () -> new com.createrf.item.GroundWireItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<WalkieTalkieItem> WALKIE = ITEMS.register("walkie_talkie",
             () -> new WalkieTalkieItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<com.createrf.item.NodeProgrammerItem> PROGRAMMER = ITEMS.register("node_programmer",
@@ -97,6 +99,9 @@ public final class ModRegistry {
             () -> BlockEntityType.Builder.of(RadioBlockEntity::new, RADIO.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TunerBlockEntity>> TUNER_BE = BLOCK_ENTITIES.register("antenna_tuner",
             () -> BlockEntityType.Builder.of(TunerBlockEntity::new, TUNER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.createrf.block.GroundElectrodeBlockEntity>> GROUND_ELECTRODE_BE = BLOCK_ENTITIES.register("ground_electrode",
+            () -> BlockEntityType.Builder.of(com.createrf.block.GroundElectrodeBlockEntity::new, GROUND_DIPOLE.get()).build(null));
 
     // ---- creative tab ----
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
@@ -126,6 +131,7 @@ public final class ModRegistry {
                         out.accept(ARRAY_ITEM.get());
                         out.accept(HORN_ITEM.get());
                         out.accept(GROUND_DIPOLE_ITEM.get());
+                        out.accept(GROUND_WIRE.get());
                         if (net.neoforged.fml.ModList.get().isLoaded("create")) out.accept(CreateRegistry.ALTERNATOR_ITEM.get());
                     }).build());
 
