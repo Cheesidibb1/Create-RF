@@ -2,6 +2,7 @@ package com.createrf.rf;
 
 import com.createrf.block.AntennaPartBlock;
 import com.createrf.block.AntennaPartBlock.Part;
+import com.createrf.block.GroundElectrodeBlockEntity;
 import com.createrf.block.TunerBlockEntity;
 import com.createrf.compat.Frames;
 import java.util.ArrayDeque;
@@ -38,6 +39,10 @@ public final class AntennaAssembly {
 
     private static Vec3 dirOf(Level level, Vec3 origin, Direction d) {
         return Frames.dirToWorld(level, origin, new Vec3(d.getStepX(), d.getStepY(), d.getStepZ()));
+    }
+
+    private static boolean partnerCounted(List<BlockPos> parts, BlockPos partner) {
+        return parts.contains(partner);
     }
 
     public static AntennaSpec scan(Level level, BlockPos origin) {
@@ -80,6 +85,7 @@ public final class AntennaAssembly {
         int discones = 0;
         double groundLenM = 0;
         int groundDipoles = 0;
+        int unwired = 0;
         Vec3 sum = Vec3.ZERO;
         for (BlockPos p : parts) {
             BlockState s = level.getBlockState(p);
@@ -104,8 +110,15 @@ public final class AntennaAssembly {
                 case HORN -> horns.merge(s.getValue(AntennaPartBlock.FACING), 1, Integer::sum);
                 case DISCONE -> discones++;
                 case GROUND_DIPOLE -> {
-                    groundDipoles++;
-                    groundLenM += AntennaPartBlock.groundDipoleLengthM(s);
+                    // a wired pair counts once, from whichever electrode touches the antenna; its length is the real
+                    // distance between the two blocks, stored when the Ground Wire was connected
+                    if (level.getBlockEntity(p) instanceof GroundElectrodeBlockEntity ge && ge.partner() != null
+                            && (!partnerCounted(parts, ge.partner()) || p.asLong() < ge.partner().asLong())) {
+                        groundDipoles++;
+                        groundLenM += ge.lengthM();
+                    } else if (!(level.getBlockEntity(p) instanceof GroundElectrodeBlockEntity g2 && g2.partner() != null)) {
+                        unwired++;
+                    }
                 }
                 default -> { }
             }
@@ -181,8 +194,11 @@ public final class AntennaAssembly {
             AntennaSpec.Radiator r = new AntennaSpec.Radiator(AntennaSpec.Kind.GROUND_DIPOLE, lim, 1, 0, 3.0, null, 0, 0,
                     groundLenM, groundDipoles, 0);
             spec.radiators.add(r);
-            spec.summary.add(String.format(Locale.ROOT, "Ground dipole, %d electrode pair(s), %s of buried line: gain %.1f dBi at 100 Hz, efficient up to about %s; the only practical antenna for ELF to VLF",
+            spec.summary.add(String.format(Locale.ROOT, "Ground dipole, %d electrode pair(s), %s of buried line: gain %.1f dBi at 100 Hz (rises 20 dB per decade of frequency and of length), efficient up to about %s; the only practical antenna for ELF to VLF",
                     groundDipoles, Rf.formatDistance(groundLenM), r.gainDbi(new Vec3(1, 0, 0), 100) , Rf.formatHz(lim)));
+        }
+        if (unwired > 0) {
+            spec.summary.add(String.format(Locale.ROOT, "%d ground electrode(s) not wired: join two electrodes with a Ground Wire to make a buried line", unwired));
         }
         for (Map.Entry<Direction, List<BlockState>> e : loops.entrySet()) {
             double f0 = 0;

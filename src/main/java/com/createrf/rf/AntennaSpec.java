@@ -76,9 +76,10 @@ public final class AntennaSpec {
                     return Rf.toDb(Math.max(1.0, Math.min(g, 1e7)));
                 }
                 case GROUND_DIPOLE: {
-                    // electrically tiny: radiation resistance ~ (L/lambda)^2, so gain tracks 20 log10(L). Referenced to
-                    // -42 dBi for a 1 km electrode spacing; a 100 km line gets close to 0 dBi.
-                    double g = -42.0 + 20 * Math.log10(Math.max(lengthM, 1.0) / 1000.0);
+                    // electrically short: radiated power goes as (L/lambda)^2, so gain tracks 20 log10(L) + 20 log10(f).
+                    // Referenced to -42 dBi for a 1 km spacing at 100 Hz (game-scaled; free-space physics would be far
+                    // lower). Longer lines and higher frequencies both help, until the 2 dBi cap (L ~ lambda/10).
+                    double g = -42.0 + 20 * Math.log10(Math.max(lengthM, 1.0) / 1000.0) + 20 * Math.log10(Math.max(hz, 1.0) / 100.0);
                     return Math.min(g, 2.0);
                 }
                 case PATCH:

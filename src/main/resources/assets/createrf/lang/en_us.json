@@ -112,9 +112,19 @@
   "createrf.ponder.tag.radio_frequency.description": "Radios, antennas and instruments that simulate real radio propagation",
   "createrf.ponder.ground_dipole.header": "Ground Dipole for ELF and VLF",
   "createrf.ponder.ground_dipole.text_1": "Below about 100 kHz a wavelength is kilometres long, so no mast fits in the world. ELF, SLF, ULF and VLF need a ground dipole instead.",
-  "createrf.ponder.ground_dipole.text_2": "Each Ground Dipole Electrode stands for a pair of electrodes buried in the earth and a long cable between them. Current driven through the ground radiates as a very low frequency wave.",
-  "createrf.ponder.ground_dipole.text_3": "Right-click to set the electrode spacing, from 20 m up to about 800 km. Sneak and right-click to go back. Gain grows with the length of the line.",
-  "createrf.ponder.ground_dipole.text_4": "Electrodes that touch add their lengths. Even so the antenna is electrically tiny: about minus 40 dBi at 1 km, approaching 0 dBi near 100 km. Expect weak signals and use plenty of power.",
+  "createrf.ponder.ground_dipole.text_2": "A Ground Dipole Electrode is one end of a buried line. Two electrodes joined by a Ground Wire make the antenna. Current driven through the ground radiates as a very low frequency wave.",
+  "createrf.ponder.ground_dipole.text_3": "Place two electrodes as far apart as you like, then right-click one and the other with a Ground Wire. The line is as long as the real distance between them, up to 1000 km. Gain grows with the length of the line and with frequency.",
+  "createrf.ponder.ground_dipole.text_4": "Several wired pairs add their lengths. Even so the antenna is electrically tiny: about minus 40 dBi at 1 km and 100 Hz, but gain rises with both length and frequency.",
   "createrf.ponder.ground_dipole.text_5": "It works up to about 30 kHz and gets worse above that. The signal rides the earth-ionosphere waveguide, so it carries around the world and through rock and seawater, but only a few bits a second.",
-  "createrf.ponder.ground_dipole.text_6": "Walkie-talkies cannot tune this low. Use a base radio on an ELF to VLF frequency, in CW or data mode."
+  "createrf.ponder.ground_dipole.text_6": "Walkie-talkies cannot tune this low. Use a base radio on an ELF to VLF frequency, in CW or data mode.",
+  "item.createrf.ground_wire": "Ground Wire",
+  "tooltip.createrf.ground_wire": "Use on one ground electrode, then another: joins them with a buried line as long as the distance between them. Sneak-use cuts the wire.",
+  "message.createrf.wire_first": "First electrode selected. Right-click the second one.",
+  "message.createrf.wire_same": "That is the same electrode.",
+  "message.createrf.wire_lost": "The first electrode is gone or unloaded. Start again.",
+  "message.createrf.wire_cut": "Wire cut.",
+  "message.createrf.wire_too_long": "Too far: the longest line is %s.",
+  "message.createrf.wire_linked": "Wired: %s of buried line.",
+  "message.createrf.electrode_unlinked": "Electrode not wired. Use a Ground Wire to join it to another electrode.",
+  "message.createrf.electrode_linked": "Wired to another electrode: %s of buried line."
 }
