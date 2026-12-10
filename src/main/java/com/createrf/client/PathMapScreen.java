@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Plan view and side profile of a transmission path, with the knife-edge bend and Fresnel clearance. */
 public class PathMapScreen extends Screen {
-    private static final int PLAN = 150, CELLS = 50, PW = 190, PH = 110;
+    private static final int PLAN = 200, CELLS = 100, PW = 190, PH = 110;
     private final RfPackets.ShowPath p;
 
     public PathMapScreen(RfPackets.ShowPath p) {
@@ -29,7 +29,8 @@ public class PathMapScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g, mx, my, pt);
+        // Plain dim instead of renderBackground(): 1.21 blurs everything behind it, which made the map look smeared.
+        g.fill(0, 0, width, height, 0xC0101010);
         Level level = Minecraft.getInstance().level;
         int left = width / 2 - (PLAN + PW + 16) / 2, top = height / 2 - PLAN / 2;
         g.drawCenteredString(font, title, width / 2, top - 24, 0xFF3AC8FF);
