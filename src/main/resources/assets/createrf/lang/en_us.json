@@ -3,6 +3,7 @@
   "block.createrf.antenna_tuner": "Antenna Tuner",
   "block.createrf.antenna_coax": "Coax Feedline",
   "block.createrf.antenna_mast": "Antenna Mast",
+  "block.createrf.mast_light": "Mast Light",
   "block.createrf.antenna_coil": "Loading Coil",
   "block.createrf.antenna_radial": "Ground Radial",
   "block.createrf.antenna_element": "Yagi Element",

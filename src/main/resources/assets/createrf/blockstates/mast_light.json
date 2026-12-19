@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "createrf:block/mast_light"
+    },
+    "lit=true": {
+      "model": "createrf:block/mast_light_lit"
+    }
+  }
+}
