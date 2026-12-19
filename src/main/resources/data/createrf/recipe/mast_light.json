@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G",
+    "R",
+    "I"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "R": {
+      "item": "minecraft:redstone_lamp"
+    },
+    "I": {
+      "item": "createrf:antenna_mast"
+    }
+  },
+  "result": {
+    "id": "createrf:mast_light",
+    "count": 1
+  }
+}

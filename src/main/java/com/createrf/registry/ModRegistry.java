@@ -52,6 +52,8 @@ public final class ModRegistry {
     public static final DeferredBlock<TunerBlock> TUNER = BLOCKS.register("antenna_tuner", () -> new TunerBlock(metal()));
     public static final DeferredBlock<com.createrf.block.CoaxBlock> COAX = BLOCKS.register("antenna_coax", () -> new com.createrf.block.CoaxBlock(metal()));
     public static final DeferredBlock<AntennaPartBlock> MAST = BLOCKS.register("antenna_mast", () -> new AntennaPartBlock(Part.MAST, metal()));
+    public static final DeferredBlock<com.createrf.block.MastLightBlock> MAST_LIGHT = BLOCKS.register("mast_light",
+            () -> new com.createrf.block.MastLightBlock(metal().lightLevel(st -> st.getValue(com.createrf.block.MastLightBlock.LIT) ? 12 : 0)));
     public static final DeferredBlock<AntennaPartBlock> COIL = BLOCKS.register("antenna_coil", () -> new AntennaPartBlock(Part.COIL, metal()));
     public static final DeferredBlock<AntennaPartBlock> RADIAL = BLOCKS.register("antenna_radial", () -> new AntennaPartBlock(Part.RADIAL, metal()));
     public static final DeferredBlock<AntennaPartBlock> ELEMENT = BLOCKS.register("antenna_element", () -> new AntennaPartBlock(Part.ELEMENT, metal()));
@@ -69,6 +71,7 @@ public final class ModRegistry {
     public static final DeferredItem<BlockItem> TUNER_ITEM = ITEMS.registerSimpleBlockItem("antenna_tuner", TUNER);
     public static final DeferredItem<BlockItem> COAX_ITEM = ITEMS.registerSimpleBlockItem("antenna_coax", COAX);
     public static final DeferredItem<BlockItem> MAST_ITEM = ITEMS.registerSimpleBlockItem("antenna_mast", MAST);
+    public static final DeferredItem<BlockItem> MAST_LIGHT_ITEM = ITEMS.registerSimpleBlockItem("mast_light", MAST_LIGHT);
     public static final DeferredItem<BlockItem> COIL_ITEM = ITEMS.registerSimpleBlockItem("antenna_coil", COIL);
     public static final DeferredItem<BlockItem> RADIAL_ITEM = ITEMS.registerSimpleBlockItem("antenna_radial", RADIAL);
     public static final DeferredItem<BlockItem> ELEMENT_ITEM = ITEMS.registerSimpleBlockItem("antenna_element", ELEMENT);
@@ -120,6 +123,7 @@ public final class ModRegistry {
                         out.accept(TUNER_ITEM.get());
                         out.accept(COAX_ITEM.get());
                         out.accept(MAST_ITEM.get());
+                        out.accept(MAST_LIGHT_ITEM.get());
                         out.accept(COIL_ITEM.get());
                         out.accept(RADIAL_ITEM.get());
                         out.accept(ELEMENT_ITEM.get());
